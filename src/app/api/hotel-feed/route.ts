@@ -4,8 +4,7 @@ import { fetchWithTokenRefresh } from '@/lib/beds24/tokenManager'
 const PROPERTY_ID = '306559'
 const ROOM_ID = '638851'
 
-// Price multiplier for direct bookings (16% markup to match website pricing)
-const DIRECT_BOOKING_MULTIPLIER = 1.16
+// Same price as on the site, Airbnb and Booking.com: the Beds24 price, no markup.
 
 export async function GET() {
   try {
@@ -64,7 +63,7 @@ export async function GET() {
       const fromDate = new Date(entry.from)
       const toDate = new Date(entry.to)
       const basePrice = entry.price1 || 0
-      const directPrice = Math.round(basePrice * DIRECT_BOOKING_MULTIPLIER)
+      const directPrice = Number(basePrice)
 
       for (let d = new Date(fromDate); d <= toDate; d.setDate(d.getDate() + 1)) {
         const dateStr = d.toISOString().split('T')[0]

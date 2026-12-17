@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto'
 import { createLowProfile, type CardcomOperation } from '@/lib/cardcom/client'
 import { logPaymentEvent } from '@/lib/payment-audit/logPaymentEvent'
 import { createAdminClient } from '@/lib/supabase/server'
+import { quoteStay } from '@/lib/pricing/directQuote'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -78,9 +79,34 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: `Missing required fields: ${missing.join(', ')}` }, { status: 400 })
   }
 
-  const totalPrice = Number(data.totalPrice)
-  if (isNaN(totalPrice) || totalPrice <= 0) {
+  const submittedPrice = Number(data.totalPrice)
+  if (isNaN(submittedPrice) || submittedPrice <= 0) {
     return NextResponse.json({ error: 'Invalid totalPrice' }, { status: 400 })
+  }
+
+  // The amount is computed here from Beds24, never taken from the browser: a guest
+  // could otherwise send any price. The same quote also enforces availability and
+  // the minimum stay.
+  const quoteResult = await quoteStay({
+    checkIn: data.checkIn,
+    checkOut: data.checkOut,
+    numAdult: data.numAdult ?? 2,
+    numChild: data.numChild ?? 0,
+  })
+  if (!quoteResult.ok) {
+    return NextResponse.json(
+      { error: quoteResult.error, code: quoteResult.code, ...(quoteResult.minStay ? { minStay: quoteResult.minStay } : {}) },
+      { status: quoteResult.status },
+    )
+  }
+  const totalPrice = quoteResult.quote.total
+  const earlyTestToken = typeof data.testToken === 'string' ? data.testToken : undefined
+  // With a valid test token the page sends ₪1 on purpose; the charge is lowered below.
+  if (!isValidTestToken(earlyTestToken) && Math.abs(submittedPrice - totalPrice) > 0.5) {
+    return NextResponse.json(
+      { error: `המחיר עודכן ל-₪${totalPrice.toLocaleString('he-IL')}. אנא בדקו את הסכום ונסו שוב.`, code: 'price_changed', price: totalPrice },
+      { status: 409 },
+    )
   }
 
   const uniqueId = randomUUID()
@@ -102,8 +128,8 @@ export async function POST(request: Request) {
         phone: data.phone,
         checkIn,
         checkOut,
-        numAdult: Number(data.numAdult) || 1,
-        numChild: Number(data.numChild) || 0,
+        numAdult: quoteResult.quote.numAdult,
+        numChild: quoteResult.quote.numChild,
         notes: data.notes || '',
       },
       amount_agorot: Math.round(totalPrice * 100),
@@ -142,8 +168,8 @@ export async function POST(request: Request) {
         phone: String(data.phone),
         checkIn,
         checkOut,
-        numAdult: Number(data.numAdult) || 1,
-        numChild: Number(data.numChild) || 0,
+        numAdult: quoteResult.quote.numAdult,
+        numChild: quoteResult.quote.numChild,
         totalPrice,
         operation,
       },
