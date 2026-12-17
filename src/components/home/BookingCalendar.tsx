@@ -105,6 +105,8 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
   const [calculatedPrice, setCalculatedPrice] = useState<number | null>(null)
   const [calculatingPrice, setCalculatingPrice] = useState(false)
   const [priceBreakdown, setPriceBreakdown] = useState<any>(null)
+  // Why there is no price: a minimum-stay or availability message from the server, or the date picker.
+  const [priceError, setPriceError] = useState<string | null>(null)
 
   const today = normalizeDate(new Date())
   const todayKey = toKey(today)
@@ -178,6 +180,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
 
     // First click = check-in
     if (!checkInDate) {
+      setPriceError(null)
       setCheckInDate(date)
       setCheckOutDate(null)
       return
@@ -203,7 +206,20 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
           cursor = addDays(cursor, 1)
         }
         
+        // Every night must meet its own minimum stay (as Beds24 and the booking channels check it).
+        let requiredNights = 1
+        for (let night = checkInDate; night < date; night = addDays(night, 1)) {
+          requiredNights = Math.max(requiredNights, availabilityMap[toKey(night)]?.minStay || 1)
+        }
+        const selectedNights = Math.round((date.getTime() - checkInDate.getTime()) / 86_400_000)
+
+        if (allAvailable && selectedNights < requiredNights) {
+          setPriceError(`בתאריכים האלה אפשר להזמין לפחות ${requiredNights} לילות`)
+          return
+        }
+
         if (allAvailable) {
+          setPriceError(null)
           setCheckOutDate(date)
         } else {
           // Can't book - there are unavailable days in range
@@ -215,6 +231,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
     }
 
     // Third click = reset
+    setPriceError(null)
     setCheckInDate(date)
     setCheckOutDate(null)
   }
@@ -288,6 +305,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
       setPriceBreakdown(null)
       return
     }
+    setPriceError(null)
 
     const calculatePrice = async () => {
       setCalculatingPrice(true)
@@ -305,19 +323,19 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
           }),
         })
 
+        const data = await response.json().catch(() => ({}))
         if (!response.ok) {
-          throw new Error('Failed to calculate price')
+          throw new Error(data?.error || 'לא ניתן לחשב מחיר כרגע. נסו שוב בעוד רגע.')
         }
 
-        const data = await response.json()
         setCalculatedPrice(data.price)
         setPriceBreakdown(data.breakdown)
       } catch (error) {
         console.error('Error calculating price:', error)
-        // Fallback to simple calculation
-        const { total } = calculateTotal()
-        setCalculatedPrice(total)
+        // No fallback price: the server is the only source of the amount that will be charged.
+        setCalculatedPrice(null)
         setPriceBreakdown(null)
+        setPriceError(error instanceof Error ? error.message : 'לא ניתן לחשב מחיר כרגע')
       } finally {
         setCalculatingPrice(false)
       }
@@ -375,6 +393,10 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
       
       if (!response.ok) {
         const error = await response.json()
+        // The price changed since it was shown: show the new amount before charging it.
+        if (error?.code === 'price_changed' && typeof error.price === 'number') {
+          setCalculatedPrice(error.price)
+        }
         throw new Error(error.error || 'שגיאה ביצירת עמוד תשלום')
       }
       
@@ -575,6 +597,8 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
                     </div>
                   )}
                 </>
+              ) : priceError ? (
+                <span style={{ fontSize: '1rem', fontWeight: 600 }}>{priceError}</span>
               ) : (
                 <><strong>בחר תאריכים</strong></>
               )}
@@ -889,10 +913,17 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
                     <strong>{nights} לילות</strong>
                   </div>
                 </div>
+                {priceError && <div className="selection-hint" role="alert">{priceError}</div>}
               </div>
-              <button className="book-now-button" onClick={handleBookNow}>
+              <button className="book-now-button" onClick={handleBookNow} disabled={!!priceError}>
                 המשך להזמנה
               </button>
+            </div>
+          )}
+
+          {checkInDate && !checkOutDate && priceError && (
+            <div className="selection-hint" role="alert">
+              {priceError}
             </div>
           )}
 

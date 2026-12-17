@@ -7,8 +7,8 @@ export const revalidate = 0
 const DEFAULT_BASE_URL = 'https://api.beds24.com/v2'
 const getBaseUrl = () => process.env.BEDS24_API_BASE_URL ?? DEFAULT_BASE_URL
 
-// Price multiplier for direct bookings (16% markup to match Airbnb pricing)
-const DIRECT_BOOKING_MULTIPLIER = 1.16
+// The site shows the Beds24 price as is — the same price as on Airbnb and Booking.com
+// (owner decision 17.12.2026; the 16% markup of Feb 2026 was removed).
 
 /**
  * Public API endpoint to fetch availability and pricing
@@ -57,6 +57,10 @@ export async function GET(request: Request) {
     url.searchParams.set('includePrices', '1')
     url.searchParams.set('includeAvailability', '1')
   }
+
+  // Always ask for the minimum stay, even with a query override: without it Beds24
+  // omits minStay and the calendar would allow one-night Thursday/Friday stays.
+  url.searchParams.set('includeMinStay', '1')
 
   try {
     // Fetch calendar data (prices) - using same approach as dashboard
@@ -206,7 +210,7 @@ function parseCalendarData(data: any, bookings: any[]): Array<{
         if (date) {
           result.push({
             date,
-            price: Math.round(Number(basePrice) * DIRECT_BOOKING_MULTIPLIER),
+            price: Number(basePrice),
             available,
             minStay: Number(minStay)
           })
@@ -228,7 +232,7 @@ function parseCalendarData(data: any, bookings: any[]): Array<{
           
           result.push({
             date: dateStr,
-            price: Math.round(Number(basePrice) * DIRECT_BOOKING_MULTIPLIER),
+            price: Number(basePrice),
             available,
             minStay: Number(minStay)
           })
