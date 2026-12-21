@@ -1,0 +1,41 @@
+# שירותים חיצוניים
+
+## Beds24
+מערכת ההזמנות: מחירים, זמינות, מינימום לילות, יצירת הזמנות. API v2: `https://api.beds24.com/v2`.
+
+- **טוקנים:** ה-Access token פג אחרי 24 שעות. `src/lib/beds24/tokenManager.ts` מרענן אותו אוטומטית מ-`BEDS24_REFRESH_TOKEN`, ומנסה שוב אחרי 401 או 502. קוד חדש שפונה ל-Beds24 צריך להשתמש ב-`fetchWithTokenRefresh`.
+- **הפקת Refresh token חדש** (כשמחליפים מפתח, או אחרי 30 יום בלי שימוש):
+  1. Beds24 → Settings → Account → API Keys → Create new API key. הרשאות: `read:bookings`, `write:bookings`, `read:inventory`, `write:inventory`, `read:properties`. מקבלים Invite Code, שתקף 24 שעות.
+  2. ממירים אותו ל-Refresh token:
+     ```powershell
+     $r = Invoke-RestMethod -Uri "https://api.beds24.com/v2/authentication/setup" -Headers @{ accept = "application/json"; code = "<INVITE_CODE>" }
+     $r.refreshToken
+     ```
+  3. מעדכנים את `BEDS24_REFRESH_TOKEN` ב-Vercel וב-`.env.local`, ועושים Redeploy.
+- **Webhook:** ב-Beds24 → Settings → Notifications → Webhooks מגדירים את הכתובת `https://mountain-view-dafna.co.il/api/webhook` (JSON). ה-webhook מקבל הזמנות מכל הערוצים (Airbnb, Booking ועוד) ושולח וואטסאפ לאורח ולבעלים. הוא מטפל גם ב-payload עם עטיפת `booking` וגם בלעדיה.
+- **מזהים:** נכס `306559`, חדר `638851` (`BEDS24_PROPERTY_ID`, `BEDS24_ROOM_ID`).
+- **תמחור:** ראו [PRICING.md](PRICING.md).
+
+## Cardcom (סליקה)
+LowProfile v11, ‏`src/lib/cardcom/client.ts`.
+- `payment/init` יוצר LowProfile ומפנה את האורח לדף התשלום של Cardcom (הפניה מלאה, לא iframe, בגלל reCAPTCHA).
+- **Webhook:** `/api/cardcom/webhook`. הכתובת נשלחת ל-Cardcom בכל עסקה מחדש, כך שאין צורך להגדיר אותה בממשק של Cardcom. התשלום מאומת מול `GetLpResult`, ולא לפי מה שנשלח ב-webhook.
+- הפרטים לחיבור (מספר טרמינל ושם API) נמצאים בממשק הניהול של Cardcom: הגדרות → הגדרות חברה → ניהול API Keys.
+
+## Invoice4U (קבלות)
+`src/lib/invoice4u/client.ts`. אחרי תשלום מוצלח נוצרת קבלה, והיא נשלחת במייל לאורח ול-`INVOICE4U_OWNER_EMAIL`.
+
+## WhatsApp (Whapi)
+`src/lib/whatsapp/`. הספק נבחר לפי `WHATSAPP_PROVIDER`: ‏`whapi`, ‏`mock` או `auto`.
+- מספרי טלפון חייבים להיות בפורמט בינלאומי (`05X…` → `9725X…`).
+- טלפון הבעלים מגיע מ-`OWNER_WHATSAPP_NUMBER` (ה-webhook של Cardcom) ומ-`OWNER_PHONE_NUMBER` (ה-webhook של Beds24). את שניהם מאחדים בשלב 2 של הרענון.
+
+## ביקורות
+`src/lib/reviews/`. ביקורות מ-Google Places, ומ-Airbnb ו-Booking דרך Beds24. הן נשמרות בטבלה `reviews` ב-Supabase ומוצגות ב-`ReviewsCarousel`.
+- הסנכרון רץ פעם ביום ב-`/api/cron/sync-reviews` (מוגן ב-`CRON_SECRET`).
+- שמות של אורחי Airbnb לפעמים לא מגיעים. מתקנים אותם ידנית בטבלה `reviews`.
+
+## Google Hotels ו-SEO
+- `/api/hotel-feed`: מחירים יומיים בשביל Google Hotels (קישורי הזמנה חינמיים). המחיר זהה למחיר באתר.
+- `/api/ical`: לוח שנה משולב של Airbnb ו-Booking.
+- `sitemap.ts`, ‏`robots.ts` ו-structured data (`HotelStructuredDataServer`) בדף הבית.
