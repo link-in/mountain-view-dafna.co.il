@@ -16,5 +16,6 @@ npm run dev
 - [docs/DEPLOY.md](docs/DEPLOY.md): Vercel, ומה בודקים לפני merge
 - [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): Beds24, ‏Cardcom, ‏Invoice4U, וואטסאפ, ביקורות, Google Hotels
 - [docs/PRICING.md](docs/PRICING.md): איך מחושב המחיר
+- [docs/HANDOFF.md](docs/HANDOFF.md): איפה עצרנו ומה הצעד הבא
 - [docs/REFRESH_PLAN.md](docs/REFRESH_PLAN.md): תוכנית רענון האתר והסטטוס שלה
 - [CLAUDE.md](CLAUDE.md): הנחיות לעבודה עם Claude Code

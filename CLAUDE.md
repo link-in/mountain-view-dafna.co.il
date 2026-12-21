@@ -6,8 +6,14 @@ The repo contains only the cabin's showcase + direct-booking site: no login, no 
 UI is Hebrew / RTL.
 
 ## Active work: site refresh
-A multi-phase refresh is in progress. **Read `docs/REFRESH_PLAN.md` first.** It holds the decisions (Hostly is being removed), the phase status, the open questions and the work log. Update its status table and log when a phase step is done.
-The user writes in Hebrew; reply in Hebrew.
+A multi-phase refresh is in progress. **At the start of a session, read `docs/HANDOFF.md` (where we stopped, next step) and `docs/REFRESH_PLAN.md` (decisions, phase status, open questions, log).** Also check for open PRs: an unmerged phase branch may hold newer plan updates than `main`. Update the plan's status/log when a step is done, and update `HANDOFF.md` at the end of a work session.
+
+## Working with this user
+- The user writes in Hebrew; reply in Hebrew (keep code, paths and identifiers in English)
+- For decisions, ask with the multiple-choice question tool rather than open questions in chat
+- Work per phase on a branch, then open the PR **and merge it yourself** once checks pass. If `gh` is missing, use the GitHub REST API with the token from `git credential fill` (never print it). Vercel previews are behind SSO: smoke-test locally (`npm run build` + `npx next start`) and re-check the live site after merging
+- Don't merge without explicit confirmation when a change can break payments, bookings or owner notifications in production
+- The user works from more than one computer: keep everything needed to continue in git (plan, handoff), never secrets
 
 ## Stack
 - Next.js 16 (App Router), React 19, TypeScript, Bootstrap 5 + SCSS (`src/assets/scss`)
