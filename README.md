@@ -1,38 +1,20 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# נוף הרים בדפנה
 
-## Getting Started
+האתר של יחידת האירוח **נוף הרים בדפנה**: [mountain-view-dafna.co.il](https://mountain-view-dafna.co.il). באתר אפשר להזמין ישירות ולשלם באשראי.
 
-First, run the development server:
+Next.js 16 · React 19 · TypeScript · Bootstrap 5 · Supabase · Vercel
+שירותים: Beds24 · Cardcom · Invoice4U · Whapi · Google Places
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-"# mountain-view-dafna.co.il" 
-"# mountain-view-dafna.co.il" 
+## מסמכים
+- [docs/SETUP.md](docs/SETUP.md): הקמה, משתני סביבה, מצבי בדיקה
+- [docs/DEPLOY.md](docs/DEPLOY.md): Vercel, ומה בודקים לפני merge
+- [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): Beds24, ‏Cardcom, ‏Invoice4U, וואטסאפ, ביקורות, Google Hotels
+- [docs/PRICING.md](docs/PRICING.md): איך מחושב המחיר
+- [docs/REFRESH_PLAN.md](docs/REFRESH_PLAN.md): תוכנית רענון האתר והסטטוס שלה
+- [CLAUDE.md](CLAUDE.md): הנחיות לעבודה עם Claude Code

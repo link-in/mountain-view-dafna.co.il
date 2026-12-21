@@ -25,11 +25,10 @@ The user writes in Hebrew; reply in Hebrew.
 - `src/app/page.tsx`: homepage, built from `src/components/home/*`
 - `src/app/api/public/*`: public API (`availability`, `calculate-price`, `booking`, `payment/init`, `payment/verify`)
 - `src/app/api/cardcom/webhook/route.ts`: **the real payment webhook** (see flow below)
-- `src/app/api/public/payment/webhook`: legacy endpoint that only logs; it does no processing
 - `src/app/api/webhook/route.ts`: Beds24 webhook (bookings from other channels) → WhatsApp to the guest and the owner. The payload may or may not have a `booking` wrapper
 - `src/app/dashboard/*`, `src/app/admin/*`: owner dashboard and admin panel
 - `src/app/[site]`, `src/app/sites/[site]`: subdomain landing pages
-- `src/middleware.ts`: hostly.co.il `/` → `/dashboard`; template demo paths (`/shop`, `/blog`, `/portfolio`, `/home`, `/about`, `/contact`, `/service`) → 301 to `/`; hostly subdomain rewrite; `/admin` requires the admin role
+- `src/middleware.ts`: hostly.co.il `/` → `/dashboard`; old template paths (`/shop`, `/blog`, `/portfolio`, `/home`, `/about`, `/contact`, `/service`; the pages are deleted, the redirects stay for Google) → 301 to `/`; hostly subdomain rewrite; `/admin` requires the admin role
 - `src/lib/`: service clients: `pricing/directQuote` (all price calculation), `cardcom`, `invoice4u`, `beds24/tokenManager` (auto token refresh, use `fetchWithTokenRefresh`), `whatsapp` (provider factory: whapi/mock), `reviews`, `bookings`, `payment-audit`
 
 ## Booking / payment flow
@@ -39,7 +38,7 @@ The user writes in Hebrew; reply in Hebrew.
    Invoice4U receipt (emailed to the guest and the owner) → Beds24 booking create → WhatsApp notifications
 4. Every stage is logged with `logPaymentEvent()` to `payment_audit_logs`. Keep this convention when adding steps.
 
-## Pricing (owner decision 17.12.2026, details in `PRICING_STRATEGY.md`)
+## Pricing (owner decision 17.12.2026, details in `docs/PRICING.md`)
 - The site price **equals Airbnb and Booking.com**: the Beds24 nightly `price1`, with **no markup** (the old 16% markup was removed). Never trust a price sent by the browser
 - `src/lib/pricing/directQuote.ts` is the single source: `quoteStay()` reads the Beds24 calendar (price, availability, `minStay`) and the room's price rule (cached for 10 min)
 - Extra guests are charged per night beyond `priceFor.upToPersonValue`: `extraPerson` for each adult and `extraChild` for each child. Adults fill the included slots first
@@ -55,9 +54,9 @@ Test switches (env):
 - `WHATSAPP_PROVIDER`: `whapi` | `mock` | `auto`
 
 ## Gotchas
-- Env vars live in `.env.local` (never commit it). The Vercel env is documented in `VERCEL_ENV_VARS.md`
+- Env vars live in `.env.local` (never commit it); every key is listed with placeholders in `.env.example`. **Never write real secret values into any tracked file**: a past `VERCEL_ENV_VARS.md` leaked keys in this public repo
 - Guest phone numbers must be converted to international format for WhatsApp (05X → 9725X)
 - Migrations are split across `supabase/migrations/` and `supabase-migrations/`, with duplicate numbers. Check both
-- The ~50 root `*.md` docs are partly outdated (e.g. `TECH_STACK.md` still says UltraMsg and Next 15). Trust the code over them
-- There are three lockfiles (npm, yarn, bun). Keep `package-lock.json` and `yarn.lock` in sync when changing dependencies
+- Docs live in `docs/` (SETUP, DEPLOY, INTEGRATIONS, PRICING, REFRESH_PLAN). Keep them short and current; don't add new root-level `*.md` files
+- npm only: `package-lock.json` is the single lockfile
 - Commit style: conventional commits (`feat(scope): …`, `fix: …`)

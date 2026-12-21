@@ -17,8 +17,9 @@
 
 | שלב | סטטוס | Branch / PR | הערות |
 |---|---|---|---|
-| 0. הכנה | ⬜ לא התחיל | | |
-| 1. ניקוי שאריות | ⬜ לא התחיל | | |
+| 🔒 החלפת מפתחות שדלפו | ⬜ לא התחיל | (בדשבורדים של השירותים) | ראו "אבטחה" למטה. **דחוף** |
+| 0. הכנה | 🟨 כמעט הושלם | `refresh/phase-0-1-cleanup` | נשאר: לוודא שנוצר preview ב-Vercel |
+| 1. ניקוי שאריות | 🟨 ממתין ל-PR | `refresh/phase-0-1-cleanup` | ה-build עובר. נשאר: PR, בדיקה ב-preview ו-merge |
 | 2. הסרת Hostly | ⬜ לא התחיל | | |
 | 3. מהירות | ⬜ לא התחיל | | |
 | 4. יותר הזמנות ישירות | ⬜ לא התחיל | | |
@@ -36,28 +37,47 @@
 
 ---
 
+## 🔒 אבטחה: מפתחות שדלפו (התגלה ב-21.12.2026)
+
+הריפו ב-GitHub ציבורי. הקובץ `VERCEL_ENV_VARS.md` היה בו מפברואר 2026 עם ערכים אמיתיים. הקובץ נמחק בשלב 1, אבל **הוא נשאר בהיסטוריית git**, ולכן הערכים שבו נחשבים חשופים. הוחלט לא לשכתב את ההיסטוריה, אלא להחליף את כל המפתחות.
+
+- [ ] **Supabase:** מפתחות חדשים (JWT secret / service role). המערכת החדשה של Hostly משתמשת באותו פרויקט, אז צריך לעדכן גם אותה.
+- [ ] **Beds24:** לבטל את הטוקן הקיים ולהפיק Refresh token חדש ([INTEGRATIONS.md](INTEGRATIONS.md#beds24))
+- [ ] **Google Cloud:** מפתח Places חדש, מוגבל לדומיין של האתר
+- [ ] **UltraMsg:** למחוק את ה-instance או את הטוקן (השירות כבר לא בשימוש)
+- [ ] **NEXTAUTH_SECRET:** ערך חדש, או לדלג עליו, כי שלב 2 מסיר את מנגנון ההתחברות
+- [ ] לעדכן את כל הערכים ב-Vercel וב-`.env.local`, לעשות Redeploy, ולהריץ את הבדיקה הקבועה
+- [ ] להפוך את הריפו ב-GitHub ל-**Private** (Settings → General → Danger Zone → Change visibility) ולוודא ש-Vercel ממשיך לעשות deploy
+
 ## שלב 0: הכנה
 
-- [ ] מדידת Lighthouse של המצב הנוכחי (נייד ומחשב: Performance, SEO, Accessibility) ורישום התוצאות בטבלה למטה
-- [ ] גיבוי Supabase (schema ונתונים) לפני כל מחיקה של טבלאות
+- [x] מדידת Lighthouse של האתר החי (21.12.2026). הדוחות המלאים נשמרו מקומית, מחוץ לריפו.
+- [x] גיבוי Supabase: ייצוא JSON של 36 טבלאות (21.12.2026). נשמר מקומית מחוץ לריפו, כי יש בו פרטי אורחים.
 - [ ] וידוא ש-Vercel מייצר preview לכל PR
 
 | מדד | נייד: לפני | נייד: אחרי | מחשב: לפני | מחשב: אחרי |
 |---|---|---|---|---|
-| Performance | | | | |
-| SEO | | | | |
-| Accessibility | | | | |
-| LCP | | | | |
+| Performance | 33 | | 49 | |
+| SEO | 92 | | 92 | |
+| Accessibility | 84 | | 84 | |
+| Best practices | 100 | | 100 | |
+| LCP | 55.3 שנ' | | 10.7 שנ' | |
+| משקל הדף | 11.5MB | | 12.8MB | |
+
+**ממצא מהגיבוי:** בפרויקט Supabase יש 36 טבלאות. הרבה מהן לא שייכות לקוד הזה (`customers`, ‏`check_ins`, ‏`ai_assistant_requests`, ‏`api_keys`, ‏`whatsapp_users`...), כנראה של מערכת Hostly החדשה. **לכן לא מוחקים טבלאות ב-Supabase**, רק מפסיקים להשתמש בהן מהקוד.
 
 ## שלב 1: ניקוי שאריות (סיכון נמוך)
 
-- [ ] מחיקת דפי התבנית: `src/app/shop`, `blog`, `portfolio`, `home`, `(pages)` (כ-50 קבצים). **ה-redirects ב-`middleware.ts` נשארים**, כי Google כבר הכיר את הכתובות האלה.
-- [ ] מחיקת תמונות ואייקונים של התבנית שלא בשימוש ב-`src/assets/images` (333 קבצים, 15MB)
-- [ ] מחיקת `next.config.zip` (440MB, לא ב-git) והסקריפטים החד-פעמיים בתיקייה הראשית (`cleanup-icons.js`, `copy-downloaded-icons.js`, `create-pwa-icons.*`)
-- [ ] איחוד 44 קבצי ה-md בתיקייה הראשית לכמה מסמכים עדכניים ב-`docs/` (setup, deploy, integrations). מחיקת הקבצים שלא מעודכנים.
-- [ ] מחיקת endpoints מיותרים: `api/public/payment/webhook` (רק רושם לוג), `api/dashboard/reservations`, `api/dashboard/pricing`, `api/webhook-logger`
-- [ ] בחירת lockfile אחד ומחיקת השאר (`bun.lock`, ו-`yarn.lock` או `package-lock.json`)
-- [ ] עדכון תלויות קטנות: Next 16.1 ל-16.5, ‏supabase-js, ‏next-auth, ‏zod. הקפיצות הגדולות (TypeScript 7, ‏Sass 2, ‏lucide 1.x) נדחות.
+- [x] מחיקת דפי התבנית: `src/app/shop`, `blog`, `portfolio`, `home`, `(pages)` (52 קבצים). ה-redirects ב-`middleware.ts` נשארו.
+- [x] מחיקת 328 מתוך 333 התמונות והאייקונים ב-`src/assets/images`. נשארו 5 שבשימוש.
+- [x] מחיקת `next.config.zip` (מקומי), הסקריפטים החד-פעמיים, `test-production.ps1`, ושאריות האחסון הקודם בשרת PHP (`.htaccess`, `public/api/ical.php`), והאייקונים של Next שלא בשימוש ב-`public/`
+- [x] 44 קבצי ה-md הוחלפו ב-`docs/SETUP.md`, ‏`docs/DEPLOY.md`, ‏`docs/INTEGRATIONS.md`, ו-`docs/PRICING.md` (לשעבר `PRICING_STRATEGY.md`), ו-README חדש. `.env.cardcom.example` הוחלף ב-`.env.example` מלא. נמחק גם `VERCEL_ENV_VARS.md`, שהכיל את הסודות.
+- [x] מחיקת endpoints מיותרים: `api/public/payment/webhook`, `api/dashboard/reservations`, `api/dashboard/pricing`, `api/webhook-logger`
+- [x] lockfile אחד: `package-lock.json` (נמחקו `bun.lock` ו-`yarn.lock`)
+- [x] עדכוני תלויות קטנים: Next 16.5.3, ‏supabase-js 2.121, ‏next-auth 4.24.15, ‏zod 4.6.7. הקפיצות הגדולות נדחו.
+- [ ] PR, בדיקה ב-preview ו-merge
+
+**נדחה לשלבים הבאים:** אזהרות build: המוסכמה `middleware` הוחלפה ב-`proxy` ב-Next 16 (שלב 2, כשה-middleware ייכתב מחדש), ו-`themeColor`/`viewport` צריכים לעבור מ-metadata ל-viewport export. קבצי SCSS של התבנית (`_blog`, `_instagram`, `_client` ועוד) עוברים לשלב 5.
 
 ## שלב 2: הסרת Hostly
 
@@ -71,8 +91,8 @@
 - [ ] מיתוג Hostly: `PWAInstallPrompt` ו-`manifest.json` (לבדוק אם צריך PWA בכלל באתר תדמית), `hostly-logo.png`
 - [ ] טוקן Beds24 לכל משתמש: נשאר רק הטוקן מ-env דרך `tokenManager`
 - [ ] **webhook של Beds24 (`api/webhook`):** היום הוא מחפש את טלפון הבעלים בטבלת `users`, ויש לו fallback ל-`OWNER_PHONE_NUMBER`. צריך לעבור ל-env בלבד, ולאחד עם `OWNER_WHATSAPP_NUMBER` שבו משתמש ה-webhook של Cardcom.
-- [ ] סקריפטים ומסמכים של Hostly: `scripts/generate-demo-password.js`, `scripts/setup-beds24-tokens.js`, ומסמכים כמו `ADMIN_SETUP.md`, `MULTI_TENANT_TOKENS.md`, `ONBOARDING_NEW_CLIENT.md`, `DEMO_MODE_*`, `LANDING_PAGES_SETUP.md`, `BILLING_SETUP.md`
-- [ ] טבלאות מיותרות ב-Supabase (רק אחרי גיבוי): `users`, `subscription_plans`, `subscriptions`, `usage_stats`, `invoices`, `payment_history`, `landing_pages`, `landing_sections`, `landing_images`, `commission_rates`. לבדוק קודם שמערכת Hostly החדשה לא משתמשת באותו פרויקט Supabase. אם היא משתמשת, לא מוחקים, רק מפסיקים להשתמש.
+- [ ] סקריפטים של Hostly: `scripts/generate-demo-password.js`, `scripts/setup-beds24-tokens.js`. (המסמכים של Hostly כבר נמחקו בשלב 1.)
+- [ ] ~~מחיקת טבלאות ב-Supabase~~ **בוטל:** לפי הגיבוי, Hostly משתמש באותו פרויקט (ראו שלב 0). הקוד רק מפסיק להשתמש בטבלאות האלה: `users`, `subscription_plans`, `subscriptions`, `usage_stats`, `invoices`, `payment_history`, `landing_pages`, `landing_sections`, `landing_images`, `commission_rates`. לבדוק קודם שמערכת Hostly החדשה לא משתמשת באותו פרויקט Supabase. אם היא משתמשת, לא מוחקים, רק מפסיקים להשתמש.
 
 **מה נשאר:** דף הבית וכל הקומפוננטות שלו, זרימת ההזמנה והתשלום (`api/public/*`, `api/cardcom/webhook`), ה-webhook של Beds24, הודעות וואטסאפ, Invoice4U, סנכרון הביקורות (`api/cron/sync-reviews`, `lib/reviews`, `lib/bookings`), ‏`hotel-feed`, ‏`ical`, ‏sitemap ו-robots. הטבלאות שנשארות ב-Supabase: `pending_bookings`, `payment_audit_logs`, `reviews`, `bookings`, `notifications_log`.
 
@@ -103,7 +123,7 @@
 
 ## שאלות פתוחות
 
-1. **Supabase:** מערכת Hostly החדשה משתמשת באותו פרויקט Supabase, או בפרויקט משלה? (קובע אם מוחקים טבלאות בשלב 2)
+1. ~~**Supabase:** מערכת Hostly החדשה משתמשת באותו פרויקט?~~ לפי הגיבוי, כנראה שכן. לא מוחקים טבלאות. (כדאי לאשר)
 2. **Vercel:** הדומיין hostly.co.il עדיין מחובר לפרויקט ב-Vercel? אם כן, צריך להסיר אותו שם.
 3. **צילומים:** יש תמונות חדשות של הצימר, או שעובדים עם הקיימות?
 
@@ -115,3 +135,5 @@
 |---|---|
 | 21.12.2026 | נכתבה התוכנית והתקבלו ההחלטות שלמעלה |
 | 21.12.2026 | הובהר: Hostly עבר למערכת נפרדת. שלב 2 הורחב, וגם הדשבורד, האדמין וההתחברות יוצאים. |
+| 21.12.2026 | שלב 0: מדידות Lighthouse וגיבוי Supabase. התגלו מפתחות חשופים בריפו הציבורי. הוחלט להחליף את המפתחות אחרי שלב 1, ולהפוך את הריפו ל-Private בלי לשכתב את ההיסטוריה. |
+| 21.12.2026 | שלב 1: הניקוי הושלם ב-branch `refresh/phase-0-1-cleanup` וה-build עובר. ממתין ל-PR. |
