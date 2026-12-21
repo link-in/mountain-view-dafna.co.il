@@ -2,7 +2,7 @@
 
 ## Project
 Website + direct booking for **נוף הרים בדפנה** (mountain-view-dafna.co.il), a vacation rental in Dafna.
-The same codebase also serves **Hostly** (hostly.co.il): a multi-tenant platform for hosts with an owner dashboard, admin panel and subdomain landing pages (`<name>.hostly.co.il`).
+The repo still contains leftover code from **Hostly** (a multi-tenant host platform: `/dashboard`, `/admin`, NextAuth login, subdomain landing pages, subscriptions, hostly.co.il handling). **Hostly has moved to a separate system and is unrelated to this site.** That code is being removed (phase 2 of the refresh plan). Don't extend it or preserve its abstractions; the goal is a repo that contains only the cabin's showcase + direct-booking site.
 UI is Hebrew / RTL.
 
 ## Active work: site refresh

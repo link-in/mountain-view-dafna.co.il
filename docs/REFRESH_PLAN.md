@@ -5,7 +5,7 @@
 
 ## החלטות (21.12.2026)
 
-- **Hostly יוצא מהפרויקט.** נשאר רק אתר הצימר ודשבורד פשוט לבעלים. בלי סאב-דומיינים, מנויים, ריבוי משתמשים ו-demo mode.
+- **Hostly עבר למערכת נפרדת, ואין לו יותר קשר לאתר או לדומיין הזה.** בפרויקט נשאר רק קוד ששייך לאתר התדמית של הצימר: דף הבית, ההזמנה הישירה והתשלום, הוובהוקים וההודעות, והביקורות. כל החלק הניהולי של Hostly יוצא: `/dashboard`, `/admin`, התחברות, דפי נחיתה, מנויים ו-hostly.co.il. *(הובהר ב-21.12.2026)*
 - **עדיפויות:** (1) יותר הזמנות ישירות, (2) עיצוב מחודש, (3) מהירות וניקיון קוד. תוכן חדש ואנגלית לא בתוכנית כרגע.
 - **סדר העבודה:** קודם ניקוי ואחר כך עיצוב, כדי לא לעצב מחדש קוד שעומד להימחק.
 - **תהליך:**
@@ -61,17 +61,22 @@
 
 ## שלב 2: הסרת Hostly
 
-**מה נמחק:**
-- [ ] דפי הנחיתה: `src/app/[site]`, `src/app/sites`, `src/app/dashboard/landing`, `api/landing/*`
-- [ ] מנויים וחיובים: `admin/subscriptions`, `api/admin/subscriptions`, `lib/billing`
-- [ ] ניהול משתמשים: `admin/users`, `api/admin/users/*`
-- [ ] demo mode: `lib/dashboard/providers/mock.ts`, ולוגיקת demo ב-auth ובדשבורד
-- [ ] טוקן Beds24 לכל משתמש: חוזרים לטוקן אחד מ-env דרך `tokenManager`
-- [ ] טיפול ב-hostly.co.il וסאב-דומיינים ב-`middleware.ts`
-- [ ] מיתוג Hostly: `PWAInstallPrompt`, דשבורד, login, `hostly-logo.png`
-- [ ] טבלאות מיותרות ב-Supabase (רק אחרי גיבוי): `subscription_plans`, `subscriptions`, `usage_stats`, `invoices`, `payment_history` (טבלאות החיוב של Hostly; לבדוק שאין בהן שימוש), `landing_pages`, `landing_sections`, `landing_images`, ו-`commission_rates` אם הוחלט להוריד אותה. `pending_bookings` ו-`payment_audit_logs` נשארות.
+**מה נמחק (כל החלק של Hostly):**
+- [ ] הדשבורד: `src/app/dashboard/*`, `api/dashboard/*`, `lib/dashboard/*` (כולל demo mode)
+- [ ] האדמין: `src/app/admin/*`, `api/admin/*` (משתמשים, מנויים, עמלות, ביקורות, סנכרון)
+- [ ] התחברות: NextAuth (`api/auth/*`, `lib/auth/*`, `src/data/users.json`) והתלויות `next-auth` ו-`bcryptjs`
+- [ ] דפי נחיתה: `src/app/[site]`, `src/app/sites`, `api/landing/*`
+- [ ] עמלות ומנויים: `api/commission-rates`, `lib/types/commission.ts`, `lib/billing`
+- [ ] `middleware.ts`: הטיפול ב-hostly.co.il, ה-rewrite של סאב-דומיינים וההגנה על `/admin`. ה-redirects של דפי התבנית נשארים.
+- [ ] מיתוג Hostly: `PWAInstallPrompt` ו-`manifest.json` (לבדוק אם צריך PWA בכלל באתר תדמית), `hostly-logo.png`
+- [ ] טוקן Beds24 לכל משתמש: נשאר רק הטוקן מ-env דרך `tokenManager`
+- [ ] **webhook של Beds24 (`api/webhook`):** היום הוא מחפש את טלפון הבעלים בטבלת `users`, ויש לו fallback ל-`OWNER_PHONE_NUMBER`. צריך לעבור ל-env בלבד, ולאחד עם `OWNER_WHATSAPP_NUMBER` שבו משתמש ה-webhook של Cardcom.
+- [ ] סקריפטים ומסמכים של Hostly: `scripts/generate-demo-password.js`, `scripts/setup-beds24-tokens.js`, ומסמכים כמו `ADMIN_SETUP.md`, `MULTI_TENANT_TOKENS.md`, `ONBOARDING_NEW_CLIENT.md`, `DEMO_MODE_*`, `LANDING_PAGES_SETUP.md`, `BILLING_SETUP.md`
+- [ ] טבלאות מיותרות ב-Supabase (רק אחרי גיבוי): `users`, `subscription_plans`, `subscriptions`, `usage_stats`, `invoices`, `payment_history`, `landing_pages`, `landing_sections`, `landing_images`, `commission_rates`. לבדוק קודם שמערכת Hostly החדשה לא משתמשת באותו פרויקט Supabase. אם היא משתמשת, לא מוחקים, רק מפסיקים להשתמש.
 
-**מה נשאר:** התחברות לבעלים, דשבורד (הזמנות, לוח מחירים), ניהול ביקורות, וכל זרימת ההזמנה והתשלום.
+**מה נשאר:** דף הבית וכל הקומפוננטות שלו, זרימת ההזמנה והתשלום (`api/public/*`, `api/cardcom/webhook`), ה-webhook של Beds24, הודעות וואטסאפ, Invoice4U, סנכרון הביקורות (`api/cron/sync-reviews`, `lib/reviews`, `lib/bookings`), ‏`hotel-feed`, ‏`ical`, ‏sitemap ו-robots. הטבלאות שנשארות ב-Supabase: `pending_bookings`, `payment_audit_logs`, `reviews`, `bookings`, `notifications_log`.
+
+**אחרי השלב הזה:** ניהול ביקורות ידני (תיקון שמות) כבר לא יהיה זמין בממשק. אם צריך, עושים את זה ישירות ב-Supabase.
 
 ## שלב 3: מהירות
 
@@ -98,12 +103,15 @@
 
 ## שאלות פתוחות
 
-1. **הדומיין hostly.co.il:** לבטל אותו, להפנות אותו לאתר הצימר או להשאיר?
-2. **הדשבורד:** מי משתמש בו? והאם צריך את חישוב העמלות (commission rates)?
+1. **Supabase:** מערכת Hostly החדשה משתמשת באותו פרויקט Supabase, או בפרויקט משלה? (קובע אם מוחקים טבלאות בשלב 2)
+2. **Vercel:** הדומיין hostly.co.il עדיין מחובר לפרויקט ב-Vercel? אם כן, צריך להסיר אותו שם.
 3. **צילומים:** יש תמונות חדשות של הצימר, או שעובדים עם הקיימות?
+
+**נסגרו:** hostly.co.il והדשבורד. שניהם יוצאים, ראו "החלטות".
 
 ## יומן
 
 | תאריך | מה נעשה |
 |---|---|
 | 21.12.2026 | נכתבה התוכנית והתקבלו ההחלטות שלמעלה |
+| 21.12.2026 | הובהר: Hostly עבר למערכת נפרדת. שלב 2 הורחב, וגם הדשבורד, האדמין וההתחברות יוצאים. |
