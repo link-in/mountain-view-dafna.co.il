@@ -5,6 +5,10 @@ Website + direct booking for **נוף הרים בדפנה** (mountain-view-dafna
 The same codebase also serves **Hostly** (hostly.co.il): a multi-tenant platform for hosts with an owner dashboard, admin panel and subdomain landing pages (`<name>.hostly.co.il`).
 UI is Hebrew / RTL.
 
+## Active work: site refresh
+A multi-phase refresh is in progress. **Read `docs/REFRESH_PLAN.md` first.** It holds the decisions (Hostly is being removed), the phase status, the open questions and the work log. Update its status table and log when a phase step is done.
+The user writes in Hebrew; reply in Hebrew.
+
 ## Stack
 - Next.js 16 (App Router), React 19, TypeScript, Bootstrap 5 + SCSS (`src/assets/scss`)
 - Supabase (Postgres): `src/lib/supabase/{client,server}.ts`. Use `createAdminClient()` (service role) in server routes
@@ -26,14 +30,23 @@ UI is Hebrew / RTL.
 - `src/app/dashboard/*`, `src/app/admin/*`: owner dashboard and admin panel
 - `src/app/[site]`, `src/app/sites/[site]`: subdomain landing pages
 - `src/middleware.ts`: hostly.co.il `/` → `/dashboard`; template demo paths (`/shop`, `/blog`, `/portfolio`, `/home`, `/about`, `/contact`, `/service`) → 301 to `/`; hostly subdomain rewrite; `/admin` requires the admin role
-- `src/lib/`: service clients: `cardcom`, `invoice4u`, `beds24/tokenManager` (auto token refresh, use `fetchWithTokenRefresh`), `whatsapp` (provider factory: whapi/mock), `reviews`, `bookings`, `payment-audit`
+- `src/lib/`: service clients: `pricing/directQuote` (all price calculation), `cardcom`, `invoice4u`, `beds24/tokenManager` (auto token refresh, use `fetchWithTokenRefresh`), `whatsapp` (provider factory: whapi/mock), `reviews`, `bookings`, `payment-audit`
 
 ## Booking / payment flow
-1. The guest picks dates → `availability` + `calculate-price`
-2. `payment/init` inserts a `pending_bookings` row (`status: pending`), creates a Cardcom LowProfile, and returns `paymentUrl` (full-page redirect)
+1. The guest picks dates → `availability` (calendar prices + `minStay`) + `calculate-price` (quote)
+2. `payment/init` re-computes the amount on the server with `quoteStay()`; a mismatch with the browser's `totalPrice` (> ₪0.5) returns 409 `price_changed` with the new price. It then inserts a `pending_bookings` row (`status: pending`), creates a Cardcom LowProfile, and returns `paymentUrl` (full-page redirect)
 3. Cardcom → `POST /api/cardcom/webhook` (lookup by `cardcom_low_profile_id`). The webhook verifies via `GetLpResult` (server-to-server, without trusting the payload), is idempotent on the transaction id, and then runs:
    Invoice4U receipt (emailed to the guest and the owner) → Beds24 booking create → WhatsApp notifications
 4. Every stage is logged with `logPaymentEvent()` to `payment_audit_logs`. Keep this convention when adding steps.
+
+## Pricing (owner decision 17.12.2026, details in `PRICING_STRATEGY.md`)
+- The site price **equals Airbnb and Booking.com**: the Beds24 nightly `price1`, with **no markup** (the old 16% markup was removed). Never trust a price sent by the browser
+- `src/lib/pricing/directQuote.ts` is the single source: `quoteStay()` reads the Beds24 calendar (price, availability, `minStay`) and the room's price rule (cached for 10 min)
+- Extra guests are charged per night beyond `priceFor.upToPersonValue`: `extraPerson` for each adult and `extraChild` for each child. Adults fill the included slots first
+- Minimum stay is the strictest `minStay` of any night in the stay. Always request `includeMinStay=1` from Beds24, or it omits the field
+- Errors: 400 invalid input, 409 unavailable or no price, 422 `min_stay`, 502 Beds24 unreachable. Stays are capped at 60 nights
+- `availability` and `hotel-feed` (Google Hotels) still parse Beds24 prices on their own. A pricing change must be applied to `quoteStay`, `availability` and `hotel-feed` together
+- Dates are `YYYY-MM-DD` and computed in UTC (`addDays`, `dateRange` in `directQuote.ts`)
 
 Test switches (env):
 - `CARDCOM_TEST_TOKEN`: a request with a matching `?test=` token charges a **real ₪1**
