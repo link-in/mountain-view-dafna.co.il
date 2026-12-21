@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/client'
-import { createServerClient } from '@/lib/supabase/server'
 import { sendWhatsAppMessage } from '@/lib/whatsapp'
 
 // Force dynamic rendering for webhooks
@@ -43,76 +42,16 @@ interface Beds24Booking {
   [key: string]: any
 }
 
-interface OwnerInfo {
-  phoneNumber: string | null
-  roomName: string | null
-}
+// This site handles only נוף הרים בדפנה. Other properties in the Beds24 account
+// belonged to Hostly, which now runs as a separate system.
+const PROPERTY_ID = process.env.BEDS24_PROPERTY_ID || '306559'
+const PROPERTY_NAME = 'נוף הרים בדפנה'
 
-async function getOwnerInfo(booking: Beds24Booking): Promise<OwnerInfo> {
-  try {
-    // First priority: Try to find user by propertyId or roomId from booking
-    const supabase = createServerClient()
-    
-    let query = supabase.from('users').select('display_name, phone_number')
-    
-    if (booking.propertyId) {
-      query = query.eq('property_id', String(booking.propertyId))
-    } else if (booking.roomId) {
-      query = query.eq('room_id', String(booking.roomId))
-    } else {
-      // No property or room ID provided, try env variable
-      const envPhone = process.env.OWNER_PHONE_NUMBER
-      if (envPhone && envPhone.trim()) {
-        console.log('✅ Using owner phone from env variable')
-        return {
-          phoneNumber: envPhone,
-          roomName: null,
-        }
-      }
-      
-      console.warn('⚠️  No propertyId or roomId in booking')
-      return { phoneNumber: null, roomName: null }
-    }
-
-    const { data, error } = await query.single()
-
-    if (error) {
-      if (error.code === 'PGRST116') {
-        console.warn('⚠️  No user found for property/room:', {
-          propertyId: booking.propertyId,
-          roomId: booking.roomId,
-        })
-      } else {
-        console.error('❌ Error querying users:', error)
-      }
-      
-      // Fallback: Try environment variable
-      const envPhone = process.env.OWNER_PHONE_NUMBER
-      if (envPhone && envPhone.trim()) {
-        console.log('✅ Using owner phone from env variable (fallback)')
-        return {
-          phoneNumber: envPhone,
-          roomName: null,
-        }
-      }
-      
-      return { phoneNumber: null, roomName: null }
-    }
-
-    if (data && data.phone_number && data.phone_number.trim()) {
-      console.log('✅ Found owner from Supabase:', data.display_name)
-      return {
-        phoneNumber: data.phone_number,
-        roomName: data.display_name,
-      }
-    }
-
-    console.warn('⚠️  User found but no phone number configured')
-    return { phoneNumber: null, roomName: data?.display_name || null }
-  } catch (error) {
-    console.error('❌ Error getting owner info:', error)
-    return { phoneNumber: null, roomName: null }
-  }
+/** The owner's WhatsApp number, from env (the same variable the Cardcom webhook uses). */
+function getOwnerPhone(): string | null {
+  const phone = (process.env.OWNER_WHATSAPP_NUMBER || process.env.OWNER_PHONE_NUMBER || '').trim()
+  if (!phone) console.error('❌ OWNER_WHATSAPP_NUMBER is not set: the owner gets no booking notification')
+  return phone || null
 }
 
 export async function POST(request: NextRequest) {
@@ -126,6 +65,11 @@ export async function POST(request: NextRequest) {
     if (!booking || typeof booking.id === 'undefined') {
       console.warn('⚠️ [Beds24 Webhook] Missing or invalid booking in payload:', JSON.stringify(rawBody).slice(0, 300))
       return NextResponse.json({ success: false, message: 'Invalid payload: missing booking' }, { status: 200 })
+    }
+
+    if (String(booking.propertyId) !== PROPERTY_ID) {
+      console.log(`⏭️ [Beds24 Webhook] Booking ${booking.id} is for property ${booking.propertyId}, not ${PROPERTY_ID}: ignored`)
+      return NextResponse.json({ success: true, message: 'Not this property - ignored' }, { status: 200 })
     }
 
     // Log the received data to console for debugging
@@ -190,9 +134,8 @@ export async function POST(request: NextRequest) {
 
     const recordId = data[0]?.id
 
-    // Get owner info first (for both guest and owner messages)
-    const ownerInfo = await getOwnerInfo(booking)
-    
+    const ownerPhone = getOwnerPhone()
+
     // Send WhatsApp message to guest (only if we have a phone number)
     let whatsappResult: { success: boolean; provider: string; error?: string } = { 
       success: false, 
@@ -201,10 +144,9 @@ export async function POST(request: NextRequest) {
     }
     
     if (guestPhone) {
-      const propertyName = ownerInfo.roomName || 'Mountain View' // Fallback to default if not found
       whatsappResult = await sendWhatsAppMessage({
         to: guestPhone,
-        message: `שלום ${guestName}! 🏔️\n\nקיבלנו את הזמנתך ב-${propertyName}.\n📅 תאריך כניסה: ${booking.arrival}\n\nנשמח לארח אותך! 🎉`,
+        message: `שלום ${guestName}! 🏔️\n\nקיבלנו את הזמנתך ב-${PROPERTY_NAME}.\n📅 תאריך כניסה: ${booking.arrival}\n\nנשמח לארח אותך! 🎉`,
       })
     } else {
       console.warn('⚠️  Skipping guest WhatsApp - no phone number')
@@ -213,10 +155,10 @@ export async function POST(request: NextRequest) {
     // Send notification to property owner
     let ownerNotificationResult = null
     
-    if (ownerInfo.phoneNumber) {
+    if (ownerPhone) {
       ownerNotificationResult = await sendWhatsAppMessage({
-        to: ownerInfo.phoneNumber,
-        message: `🔔 הזמנה חדשה!\n\n👤 אורח: ${guestName}\n📱 טלפון: ${guestPhone || 'לא צוין'}\n📅 כניסה: ${booking.arrival}${booking.departure ? `\n📅 יציאה: ${booking.departure}` : ''}${ownerInfo.roomName ? `\n🏠 יחידה: ${ownerInfo.roomName}` : ''}${booking.numAdult ? `\n👥 מספר אורחים: ${booking.numAdult}` : ''}\n🔖 מספר הזמנה: ${booking.id}`,
+        to: ownerPhone,
+        message: `🔔 הזמנה חדשה!\n\n👤 אורח: ${guestName}\n📱 טלפון: ${guestPhone || 'לא צוין'}\n📅 כניסה: ${booking.arrival}${booking.departure ? `\n📅 יציאה: ${booking.departure}` : ''}\n🏠 יחידה: ${PROPERTY_NAME}${booking.numAdult ? `\n👥 מספר אורחים: ${booking.numAdult}` : ''}\n🔖 מספר הזמנה: ${booking.id}`,
       })
       
       if (ownerNotificationResult.success) {
@@ -255,7 +197,7 @@ export async function POST(request: NextRequest) {
             error: ownerNotificationResult.error,
           } : {
             sent: false,
-            message: 'Owner phone not configured (set OWNER_PHONE_NUMBER in .env)'
+            message: 'Owner phone not configured (set OWNER_WHATSAPP_NUMBER)'
           }
         }
       },

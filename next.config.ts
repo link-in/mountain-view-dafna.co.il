@@ -1,25 +1,20 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
+
+// Pages of the original site theme that Google indexed before they were removed.
+// They redirect permanently to the homepage.
+const OLD_TEMPLATE_PATHS = ['/contact', '/about', '/service', '/shop', '/blog', '/portfolio', '/home']
 
 const nextConfig: NextConfig = {
   images: {
-    // allow Next.js image optimization on Vercel
-    unoptimized: false,
     formats: ['image/avif', 'image/webp'],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'uyqysnlqsxdyhujgzrvz.supabase.co',
-        port: '',
-        pathname: '/storage/v1/object/public/**',
-      },
-    ],
   },
-  // הוסר redirect - הדף הראשי נמצא כעת ישירות ב-/
-  distDir: '.next',
-  // התעלם מתיקיות API שלא תואמות ל-static export
-  pageExtensions: ['tsx', 'ts', 'jsx', 'js'],
-  // הגדרות Turbopack
   turbopack: {},
-};
+  async redirects() {
+    return OLD_TEMPLATE_PATHS.flatMap((path) => [
+      { source: path, destination: '/', statusCode: 301 },
+      { source: `${path}/:rest*`, destination: '/', statusCode: 301 },
+    ])
+  },
+}
 
-export default nextConfig;
+export default nextConfig

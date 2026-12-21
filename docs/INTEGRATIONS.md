@@ -12,7 +12,7 @@
      $r.refreshToken
      ```
   3. מעדכנים את `BEDS24_REFRESH_TOKEN` ב-Vercel וב-`.env.local`, ועושים Redeploy.
-- **Webhook:** ב-Beds24 → Settings → Notifications → Webhooks מגדירים את הכתובת `https://mountain-view-dafna.co.il/api/webhook` (JSON). ה-webhook מקבל הזמנות מכל הערוצים (Airbnb, Booking ועוד) ושולח וואטסאפ לאורח ולבעלים. הוא מטפל גם ב-payload עם עטיפת `booking` וגם בלעדיה.
+- **Webhook:** ב-Beds24 → Settings → Notifications → Webhooks מגדירים את הכתובת `https://mountain-view-dafna.co.il/api/webhook` (JSON). ה-webhook מקבל הזמנות מכל הערוצים (Airbnb, Booking ועוד) ושולח וואטסאפ לאורח ולבעלים. הוא מטפל גם ב-payload עם עטיפת `booking` וגם בלעדיה. הזמנות של נכסים אחרים בחשבון Beds24 (נכסים לשעבר של Hostly) מתועדות בלוג ולא מטופלות.
 - **מזהים:** נכס `306559`, חדר `638851` (`BEDS24_PROPERTY_ID`, `BEDS24_ROOM_ID`).
 - **תמחור:** ראו [PRICING.md](PRICING.md).
 
@@ -28,7 +28,7 @@ LowProfile v11, ‏`src/lib/cardcom/client.ts`.
 ## WhatsApp (Whapi)
 `src/lib/whatsapp/`. הספק נבחר לפי `WHATSAPP_PROVIDER`: ‏`whapi`, ‏`mock` או `auto`.
 - מספרי טלפון חייבים להיות בפורמט בינלאומי (`05X…` → `9725X…`).
-- טלפון הבעלים מגיע מ-`OWNER_WHATSAPP_NUMBER` (ה-webhook של Cardcom) ומ-`OWNER_PHONE_NUMBER` (ה-webhook של Beds24). את שניהם מאחדים בשלב 2 של הרענון.
+- טלפון הבעלים מגיע מ-`OWNER_WHATSAPP_NUMBER`, בשני ה-webhooks. (`OWNER_PHONE_NUMBER` עדיין נקרא כגיבוי, אבל לא צריך להגדיר אותו.)
 
 ## ביקורות
 `src/lib/reviews/`. ביקורות מ-Google Places, ומ-Airbnb ו-Booking דרך Beds24. הן נשמרות בטבלה `reviews` ב-Supabase ומוצגות ב-`ReviewsCarousel`.

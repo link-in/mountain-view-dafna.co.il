@@ -20,7 +20,7 @@
 | 🔒 החלפת מפתחות שדלפו | ⬜ לא התחיל | (בדשבורדים של השירותים) | ראו "אבטחה" למטה. **דחוף** |
 | 0. הכנה | ✅ הושלם | PR #3 | |
 | 1. ניקוי שאריות | ✅ הושלם | PR #3 (מוזג 21.12.2026) | נבדק באתר החי אחרי ה-merge |
-| 2. הסרת Hostly | ⬜ לא התחיל | | |
+| 2. הסרת Hostly | 🟨 PR פתוח | `refresh/phase-2-remove-hostly` | ממתין לאישור ש-`OWNER_WHATSAPP_NUMBER` מוגדר ב-Vercel לפני merge |
 | 3. מהירות | ⬜ לא התחיל | | |
 | 4. יותר הזמנות ישירות | ⬜ לא התחיל | | |
 | 5. עיצוב מחודש | ⬜ לא התחיל | | |
@@ -45,7 +45,7 @@
 - [ ] **Beds24:** לבטל את הטוקן הקיים ולהפיק Refresh token חדש ([INTEGRATIONS.md](INTEGRATIONS.md#beds24))
 - [ ] **Google Cloud:** מפתח Places חדש, מוגבל לדומיין של האתר
 - [ ] **UltraMsg:** למחוק את ה-instance או את הטוקן (השירות כבר לא בשימוש)
-- [ ] **NEXTAUTH_SECRET:** ערך חדש, או לדלג עליו, כי שלב 2 מסיר את מנגנון ההתחברות
+- [x] **NEXTAUTH_SECRET:** לא רלוונטי יותר, כי מנגנון ההתחברות הוסר בשלב 2. אפשר למחוק את המשתנה מ-Vercel.
 - [ ] לעדכן את כל הערכים ב-Vercel וב-`.env.local`, לעשות Redeploy, ולהריץ את הבדיקה הקבועה
 - [ ] להפוך את הריפו ב-GitHub ל-**Private** (Settings → General → Danger Zone → Change visibility) ולוודא ש-Vercel ממשיך לעשות deploy
 
@@ -82,21 +82,28 @@
 ## שלב 2: הסרת Hostly
 
 **מה נמחק (כל החלק של Hostly):**
-- [ ] הדשבורד: `src/app/dashboard/*`, `api/dashboard/*`, `lib/dashboard/*` (כולל demo mode)
-- [ ] האדמין: `src/app/admin/*`, `api/admin/*` (משתמשים, מנויים, עמלות, ביקורות, סנכרון)
-- [ ] התחברות: NextAuth (`api/auth/*`, `lib/auth/*`, `src/data/users.json`) והתלויות `next-auth` ו-`bcryptjs`
-- [ ] דפי נחיתה: `src/app/[site]`, `src/app/sites`, `api/landing/*`
-- [ ] עמלות ומנויים: `api/commission-rates`, `lib/types/commission.ts`, `lib/billing`
-- [ ] `middleware.ts`: הטיפול ב-hostly.co.il, ה-rewrite של סאב-דומיינים וההגנה על `/admin`. ה-redirects של דפי התבנית נשארים.
-- [ ] מיתוג Hostly: `PWAInstallPrompt` ו-`manifest.json` (לבדוק אם צריך PWA בכלל באתר תדמית), `hostly-logo.png`
-- [ ] טוקן Beds24 לכל משתמש: נשאר רק הטוקן מ-env דרך `tokenManager`
-- [ ] **webhook של Beds24 (`api/webhook`):** היום הוא מחפש את טלפון הבעלים בטבלת `users`, ויש לו fallback ל-`OWNER_PHONE_NUMBER`. צריך לעבור ל-env בלבד, ולאחד עם `OWNER_WHATSAPP_NUMBER` שבו משתמש ה-webhook של Cardcom.
-- [ ] סקריפטים של Hostly: `scripts/generate-demo-password.js`, `scripts/setup-beds24-tokens.js`. (המסמכים של Hostly כבר נמחקו בשלב 1.)
-- [ ] ~~מחיקת טבלאות ב-Supabase~~ **בוטל:** לפי הגיבוי, Hostly משתמש באותו פרויקט (ראו שלב 0). הקוד רק מפסיק להשתמש בטבלאות האלה: `users`, `subscription_plans`, `subscriptions`, `usage_stats`, `invoices`, `payment_history`, `landing_pages`, `landing_sections`, `landing_images`, `commission_rates`. לבדוק קודם שמערכת Hostly החדשה לא משתמשת באותו פרויקט Supabase. אם היא משתמשת, לא מוחקים, רק מפסיקים להשתמש.
+- [x] הדשבורד: `src/app/dashboard/*`, `api/dashboard/*`, `lib/dashboard/*` (כולל demo mode)
+- [x] האדמין: `src/app/admin/*`, `api/admin/*` (משתמשים, מנויים, עמלות, ביקורות, סנכרון)
+- [x] התחברות: NextAuth (`api/auth/*`, `lib/auth/*`, `src/data/users.json`) והתלויות `next-auth` ו-`bcryptjs`
+- [x] דפי נחיתה: `src/app/[site]`, `src/app/sites`, `api/landing/*`
+- [x] עמלות ומנויים: `api/commission-rates`, `lib/types/commission.ts`, `lib/billing`
+- [x] `middleware.ts`: הטיפול ב-hostly.co.il, ה-rewrite של סאב-דומיינים וההגנה על `/admin`. ה-redirects של דפי התבנית נשארים.
+- [x] מיתוג Hostly: `PWAInstallPrompt` ו-`manifest.json` (לבדוק אם צריך PWA בכלל באתר תדמית), `hostly-logo.png`
+- [x] טוקן Beds24 לכל משתמש: נשאר רק הטוקן מ-env דרך `tokenManager`
+- [x] **webhook של Beds24 (`api/webhook`):** היום הוא מחפש את טלפון הבעלים בטבלת `users`, ויש לו fallback ל-`OWNER_PHONE_NUMBER`. צריך לעבור ל-env בלבד, ולאחד עם `OWNER_WHATSAPP_NUMBER` שבו משתמש ה-webhook של Cardcom.
+- [x] סקריפטים של Hostly: `scripts/generate-demo-password.js`, `scripts/setup-beds24-tokens.js`. (המסמכים של Hostly כבר נמחקו בשלב 1.)
+- [x] ~~מחיקת טבלאות ב-Supabase~~ **בוטל:** לפי הגיבוי, Hostly משתמש באותו פרויקט (ראו שלב 0). הקוד רק מפסיק להשתמש בטבלאות האלה: `users`, `subscription_plans`, `subscriptions`, `usage_stats`, `invoices`, `payment_history`, `landing_pages`, `landing_sections`, `landing_images`, `commission_rates`. לבדוק קודם שמערכת Hostly החדשה לא משתמשת באותו פרויקט Supabase. אם היא משתמשת, לא מוחקים, רק מפסיקים להשתמש.
 
 **מה נשאר:** דף הבית וכל הקומפוננטות שלו, זרימת ההזמנה והתשלום (`api/public/*`, `api/cardcom/webhook`), ה-webhook של Beds24, הודעות וואטסאפ, Invoice4U, סנכרון הביקורות (`api/cron/sync-reviews`, `lib/reviews`, `lib/bookings`), ‏`hotel-feed`, ‏`ical`, ‏sitemap ו-robots. הטבלאות שנשארות ב-Supabase: `pending_bookings`, `payment_audit_logs`, `reviews`, `bookings`, `notifications_log`.
 
-**אחרי השלב הזה:** ניהול ביקורות ידני (תיקון שמות) כבר לא יהיה זמין בממשק. אם צריך, עושים את זה ישירות ב-Supabase.
+**אחרי השלב הזה:** ניהול ביקורות ידני (תיקון שמות) כבר לא זמין בממשק. אם צריך, עושים את זה ישירות ב-Supabase.
+
+**מה עוד נעשה בשלב 2:**
+- **redirects:** עברו מ-middleware ל-`redirects()` ב-`next.config.ts`. אין יותר middleware או proxy, ואזהרת ה-build נעלמה.
+- **viewport:** ‏`themeColor`/`viewport` עברו ל-`export const viewport`. הוסרה גם החסימה של הגדלת התצוגה בנייד (`userScalable: false`), שפגעה בנגישות.
+- **PWA:** ה-service worker הישן של ה-PWA נרשם אצל כל מבקר. במקומו יש עכשיו `public/sw.js` שמבטל את עצמו ומנקה את ה-cache. אפשר למחוק אותו בעוד כמה חודשים.
+- **webhook של Beds24:** מטפל רק בנכס 306559 (הזמנות של נכסים אחרים מתועדות בלוג ולא מטופלות). טלפון הבעלים נלקח מ-`OWNER_WHATSAPP_NUMBER`.
+- **תלויות:** הוסרו `next-auth`, ‏`bcryptjs` ו-`@types/bcryptjs`.
 
 ## שלב 3: מהירות
 
@@ -138,3 +145,4 @@
 | 21.12.2026 | שלב 0: מדידות Lighthouse וגיבוי Supabase. התגלו מפתחות חשופים בריפו הציבורי. הוחלט להחליף את המפתחות אחרי שלב 1, ולהפוך את הריפו ל-Private בלי לשכתב את ההיסטוריה. |
 | 21.12.2026 | שלב 1: הניקוי הושלם ב-branch `refresh/phase-0-1-cleanup` וה-build עובר. |
 | 21.12.2026 | PR #3 נפתח ומוזג ל-`main`. האתר החי נבדק: דף הבית, redirects, sitemap, ‏hotel-feed וחישוב המחיר עובדים. בדיקת תשלום של ₪1 עדיין לא נעשתה (קוד התשלום לא השתנה). |
+| 21.12.2026 | שלב 2: Hostly הוסר (דשבורד, אדמין, התחברות, דפי נחיתה, PWA, middleware). הוחלט שה-webhook של Beds24 יתעלם מנכסים אחרים. ה-build נקי, בלי אזהרות. ממתין לאישור ש-`OWNER_WHATSAPP_NUMBER` מוגדר ב-Vercel. |
