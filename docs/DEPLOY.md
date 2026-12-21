@@ -1,7 +1,7 @@
 # פריסה (Vercel)
 
 - **פרודקשן:** כל push ל-`main` עולה אוטומטית ל-mountain-view-dafna.co.il.
-- **Preview:** לכל branch ו-PR נוצרת כתובת preview משלו. בודקים שם לפני merge.
+- **Preview:** לכל branch ו-PR נוצרת כתובת preview משלו. היא מוגנת בהתחברות של Vercel (SSO), ולכן נפתחת רק כשמחוברים לחשבון. לבדיקה אוטומטית: `npm run build`, ואז `npx next start -p 3005` מקומית.
 - **משתני סביבה:** Vercel → Project → Settings → Environment Variables. אותם מפתחות כמו ב-`.env.example`. אחרי שינוי משתנה צריך לעשות Redeploy.
 - **Cron:** `vercel.json` מריץ את `/api/cron/sync-reviews` כל יום ב-02:00 UTC. Vercel שולח את `CRON_SECRET` בכותרת `Authorization: Bearer`.
 
