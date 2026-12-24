@@ -6,8 +6,10 @@
     overflow: hidden;
     background-size: cover;
     background-position: center center;
-    padding: 320px 0px 250px 0px;
-    min-height: 100vh;
+    // בנייד הסרטון מתחיל מתחת לסרגל העליון (70px), ויחד הם ממלאים מסך אחד
+    height: calc(100vh - 71px);
+    height: calc(100svh - 71px);
+    min-height: 440px;
     
     // הכהיה עדינה, כדי שהטקסט הלבן ייקרא מעל כל קטע בסרטון
     &::after {
@@ -21,8 +23,9 @@
 
     .hero-content {
         position: absolute;
-        inset: auto 0 clamp(88px, 13vh, 130px);
+        inset: 50% 0 auto;
         z-index: 2;
+        transform: translateY(-50%);
         padding: 0 20px;
         text-align: center;
         color: #fff;
@@ -31,7 +34,8 @@
 
         // במסך צר, מעל הכפתורים הצפים שבצד שמאל
         @media (max-width: 768px) {
-            bottom: 235px;
+            inset: auto 0 235px;
+            transform: none;
         }
     }
 
@@ -95,8 +99,9 @@
 }
 
 @media (min-width: 992px) {
+    // נמוך מעט מהחלון, כדי שיראו שיש המשך לדף
     .bg-image-slider {
-        min-height: 80vh;
-        padding: 400px 0px 300px 0px;
+        height: calc(100vh - 60px);
+        height: calc(100svh - 60px);
     }
 }
