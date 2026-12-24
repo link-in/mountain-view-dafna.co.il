@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "node --test \"src/**/*.test.mjs\"",
     "export": "next build",
     "format": "prettier --write 'src/**/*.{ts,tsx,js,jsx}'",
     "preview": "npx serve@latest out -p 3001",
