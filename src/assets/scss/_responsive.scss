@@ -163,15 +163,6 @@
             }
         }
     }
-    // 2 תמונות בשורה בגלריית פורטפוליו במובייל
-    #portfolio-gallery {
-        .portfolioContainer {
-            .grid-item {
-                flex: 0 0 50% !important;
-                max-width: 50% !important;
-            }
-        }
-    }
     // התאמת כפתורים צפים במובייל - גודל אחיד, מיקום אחיד, תמיד מעל כל התוכן (כולל iPhone XR 414px)
     .floating-availability-button,
     .whatsapp-floating-button,
