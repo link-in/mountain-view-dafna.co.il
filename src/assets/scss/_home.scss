@@ -1,6 +1,6 @@
 
 
-// סליידר תמונות רקע
+// סרטון הרקע בראש הדף
 .bg-image-slider {
     position: relative;
     overflow: hidden;
@@ -9,27 +9,36 @@
     padding: 320px 0px 250px 0px;
     min-height: 100vh;
     
-    .slider-backgrounds {
+    // הבהרה בראש התמונה, כדי ששם הצימר ייקרא גם מעל קטעים כהים בסרטון
+    &::after {
+        content: '';
         position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
+        inset: 0 0 auto;
+        height: 150px;
+        z-index: 2;
+        background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+        pointer-events: none;
     }
-    
-    .slider-background {
-        transition: opacity 1s ease-in-out;
-    }
-    
-    .slider-nav-btn {
+
+    .hero-video-toggle {
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.45);
+        color: #fff;
+        cursor: pointer;
+
         &:hover {
-            background: transparent !important;
-        }
-    }
-    
-    .slider-dot {
-        &:hover {
-            background: rgba(255, 255, 255, 0.8) !important;
+            background: rgba(0, 0, 0, 0.65);
         }
     }
 }
