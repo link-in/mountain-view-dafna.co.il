@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { quoteStay } from '@/lib/pricing/directQuote'
+import type { QuoteResult } from '@/lib/pricing/directQuote'
+import { getPublicRates, quoteFromRates } from '@/lib/pricing/publicRates'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -24,6 +26,27 @@ export async function POST(request: Request) {
     numAdult: body?.numAdult,
     numChild: body?.numChild,
   })
+  return respond(result)
+}
+
+/**
+ * The same quote as a plain link, for AI assistants and other readers that can only open URLs:
+ * ?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&numAdult=2&numChild=0
+ * Read only, and served from a calendar cached for up to 10 minutes.
+ */
+export async function GET(request: Request) {
+  const params = new URL(request.url).searchParams
+  return respond(
+    quoteFromRates(await getPublicRates(), {
+      checkIn: params.get('checkIn'),
+      checkOut: params.get('checkOut'),
+      numAdult: params.get('numAdult') || undefined,
+      numChild: params.get('numChild') || undefined,
+    }),
+  )
+}
+
+function respond(result: QuoteResult) {
   if (!result.ok) {
     return NextResponse.json(
       { error: result.error, code: result.code, ...(result.minStay ? { minStay: result.minStay } : {}) },
@@ -35,6 +58,9 @@ export async function POST(request: Request) {
   return NextResponse.json({
     success: true,
     price: q.total,
+    currency: 'ILS',
+    checkIn: q.checkIn,
+    checkOut: q.checkOut,
     breakdown: {
       basePrice: q.basePrice,
       nights: q.nights,

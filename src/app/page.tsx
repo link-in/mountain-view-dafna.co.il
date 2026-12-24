@@ -12,6 +12,17 @@ import Portfolio from '@/components/home/Portfolio'
 import WhatsAppButton from '@/components/home/WhatsAppButton'
 import WazeButton from '@/components/home/WazeButton'
 import HotelStructuredDataServer from '@/components/home/HotelStructuredDataServer'
+import PriceSummary from '@/components/home/PriceSummary'
+import type { Metadata } from 'next'
+
+// The structured data and the price summary show live prices.
+export const revalidate = 3600
+
+export const metadata: Metadata = {
+  title: 'נוף הרים בדפנה | יחידת אירוח בגליל העליון, קיבוץ דפנה',
+  alternates: { canonical: '/' },
+  metadataBase: new URL('https://mountain-view-dafna.co.il'),
+}
 
 const Page = () => {
   return (
@@ -40,6 +51,7 @@ const Page = () => {
       <Hero />
       <Features />
       <Portfolio />
+      <PriceSummary />
       <ReviewsCarousel />
       <Attractions />
       <Restaurants />

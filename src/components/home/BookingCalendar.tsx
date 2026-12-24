@@ -95,6 +95,29 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
     setPhone('0528676516')
     setNotes(`הזמנת בדיקה #${testId} — אל תחייב`)
   }, [])
+
+  // Dates and guests from the URL (/?checkin=&checkout=&adults=&children=), as linked from /prices
+  // and from AI assistants. The server still prices and validates the stay.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const parse = (value: string | null) => {
+      if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+      const [year, month, day] = value.split('-').map(Number)
+      const date = new Date(year, month - 1, day)
+      return toKey(date) === value ? date : null
+    }
+    const from = parse(params.get('checkin'))
+    const to = parse(params.get('checkout'))
+    if (!from || from < normalizeDate(new Date())) return
+    setCurrentMonth(startOfMonth(from))
+    setCheckInDate(from)
+    if (to && to > from) setCheckOutDate(to)
+    const adults = Number(params.get('adults'))
+    const children = Number(params.get('children'))
+    if (Number.isInteger(adults) && adults >= 1 && adults <= 5) setNumAdult(adults)
+    if (Number.isInteger(children) && children >= 1 && children <= 4) setNumChild(children)
+  }, [])
+
   const [submitting, setSubmitting] = useState(false)
   const [bookingError, setBookingError] = useState<string | null>(null)
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null)
