@@ -1,8 +1,10 @@
 'use client'
 
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { getDayAction } from '@/lib/booking/calendarSelection'
 import { property } from '@/lib/property'
+import CalendarMonth from './CalendarMonth'
+import styles from './BookingCalendar.module.css'
 
 // Date utility functions
 const normalizeDate = (value: Date) => {
@@ -16,14 +18,6 @@ const toKey = (value: Date) => {
   const month = String(value.getMonth() + 1).padStart(2, '0')
   const day = String(value.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
-}
-
-const isSameDay = (a: Date, b: Date) => a.getTime() === b.getTime()
-
-const addDays = (date: Date, days: number) => {
-  const copy = new Date(date)
-  copy.setDate(copy.getDate() + days)
-  return copy
 }
 
 const addMonths = (date: Date, months: number) => {
@@ -43,16 +37,23 @@ type AvailabilityData = {
   minStay: number
 }
 
-type BookingCalendarProps = {
-  onClose?: () => void
-}
+const monthKey = (date: Date) => toKey(date).slice(0, 7)
 
-export default function BookingCalendar({ onClose }: BookingCalendarProps) {
+const shortDate = new Intl.DateTimeFormat('he-IL', { weekday: 'short', day: 'numeric', month: 'long' })
+const nightsLabel = (count: number) => (count === 1 ? 'לילה אחד' : `${count} לילות`)
+const guestsLabel = (adults: number, children: number) =>
+  `${adults === 1 ? 'מבוגר אחד' : `${adults} מבוגרים`}${children === 0 ? '' : children === 1 ? ' וילד אחד' : ` ו-${children} ילדים`}`
+
+export default function BookingCalendar() {
   const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()))
   const [checkInDate, setCheckInDate] = useState<Date | null>(null)
   const [checkOutDate, setCheckOutDate] = useState<Date | null>(null)
-  const [availability, setAvailability] = useState<AvailabilityData[]>([])
-  const [loading, setLoading] = useState(true)
+  // Every night loaded so far, by date. Months add up, so a stay can start in one month and end in the next.
+  const [availabilityMap, setAvailabilityMap] = useState<Record<string, AvailabilityData>>({})
+  const [loadedMonths, setLoadedMonths] = useState<ReadonlySet<string>>(new Set())
+  const [loadFailed, setLoadFailed] = useState(false)
+  const requestedMonths = useRef(new Set<string>())
+  const [hoveredDate, setHoveredDate] = useState<Date | null>(null)
   const [showBookingForm, setShowBookingForm] = useState(false)
   
   // Form state
@@ -136,58 +137,38 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
   const today = normalizeDate(new Date())
   const todayKey = toKey(today)
 
-  // Build availability map
-  const availabilityMap = useMemo(() => {
-    const map: Record<string, AvailabilityData> = {}
-    availability.forEach((item) => {
-      map[item.date] = item
-    })
-    return map
-  }, [availability])
-
-  // Fetch availability for current month and next 2 months
+  // Load three months at a time, and only when a month on screen (up to two) is missing.
+  // Every load costs Beds24 quota, so months that were already loaded are not requested again.
   useEffect(() => {
+    const missing = [currentMonth, addMonths(currentMonth, 1)].find((month) => !requestedMonths.current.has(monthKey(month)))
+    if (!missing || loadFailed) return
+
+    const months = [0, 1, 2].map((offset) => addMonths(missing, offset))
+    const keys = months.map(monthKey)
+    keys.forEach((key) => requestedMonths.current.add(key))
+
     const fetchAvailability = async () => {
-      setLoading(true)
       try {
-        const start = startOfMonth(currentMonth)
-        const end = endOfMonth(addMonths(currentMonth, 2))
-        
-        const from = toKey(start)
-        const to = toKey(end)
-        
-        const response = await fetch(`/api/public/availability?from=${from}&to=${to}`)
+        const response = await fetch(`/api/public/availability?from=${toKey(months[0])}&to=${toKey(endOfMonth(months[2]))}`)
         if (!response.ok) {
           throw new Error('Failed to fetch availability')
         }
-        
         const data = await response.json()
-        setAvailability(data.dates || [])
+        const loaded: AvailabilityData[] = data.dates || []
+        setAvailabilityMap((previous) => ({
+          ...previous,
+          ...Object.fromEntries(loaded.map((night) => [night.date, night])),
+        }))
+        setLoadedMonths((previous) => new Set([...previous, ...keys]))
       } catch (error) {
         console.error('Error fetching availability:', error)
-      } finally {
-        setLoading(false)
+        keys.forEach((key) => requestedMonths.current.delete(key))
+        setLoadFailed(true)
       }
     }
-    
+
     fetchAvailability()
-  }, [currentMonth])
-
-  // Build calendar days
-  const days = useMemo(() => {
-    const start = startOfMonth(currentMonth)
-    const end = endOfMonth(currentMonth)
-    const leading = start.getDay()
-    const totalCells = leading + end.getDate()
-    const rows = Math.ceil(totalCells / 7) * 7
-
-    const result: Date[] = []
-    const firstCell = addDays(start, -leading)
-    for (let i = 0; i < rows; i += 1) {
-      result.push(addDays(firstCell, i))
-    }
-    return result
-  }, [currentMonth])
+  }, [currentMonth, loadFailed])
 
   const dayAction = (date: Date) =>
     getDayAction(toKey(date), {
@@ -196,10 +177,6 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
       checkOut: checkOutDate && toKey(checkOutDate),
       nights: availabilityMap,
     })
-
-  // A taken day that can end the chosen stay: the guest leaves that morning.
-  const isTakenCheckOutOption = (date: Date) =>
-    availabilityMap[toKey(date)]?.available === false && dayAction(date).type === 'check-out'
 
   const handleDateClick = (date: Date) => {
     const action = dayAction(date)
@@ -217,71 +194,6 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
         setPriceError(`בתאריכים האלה אפשר להזמין לפחות ${action.requiredNights} לילות`)
         break
     }
-  }
-
-  const getDayClassName = (date: Date) => {
-    const key = toKey(date)
-    const dayInfo = availabilityMap[key]
-    const isToday = key === todayKey
-    const isCurrentMonth = date.getMonth() === currentMonth.getMonth()
-    const isPast = date < today
-    const isAvailable = dayInfo?.available
-    const isCheckIn = checkInDate && isSameDay(date, checkInDate)
-    const isCheckOut = checkOutDate && isSameDay(date, checkOutDate)
-    
-    let isInRange = false
-    if (checkInDate && checkOutDate) {
-      isInRange = date > checkInDate && date < checkOutDate
-    }
-
-    let classes = 'calendar-day'
-    
-    if (!isCurrentMonth) {
-      classes += ' other-month'
-    }
-    
-    if (isPast) {
-      classes += ' past'
-    } else if (isCheckOut) {
-      // Before "unavailable": the night of the check-out day may be taken.
-      classes += ' check-out'
-    } else if (isTakenCheckOutOption(date)) {
-      classes += ' check-out-option'
-    } else if (!isAvailable) {
-      classes += ' unavailable'
-    } else if (isCheckIn) {
-      classes += ' check-in'
-    } else if (isInRange) {
-      classes += ' in-range'
-    } else if (isAvailable) {
-      classes += ' available'
-    }
-    
-    if (isToday) {
-      classes += ' today'
-    }
-    
-    return classes
-  }
-
-  const calculateTotal = () => {
-    if (!checkInDate || !checkOutDate) {
-      return { nights: 0, total: 0 }
-    }
-    
-    let cursor = checkInDate
-    let nights = 0
-    let total = 0
-    
-    while (cursor < checkOutDate) {
-      const key = toKey(cursor)
-      const dayInfo = availabilityMap[key]
-      total += dayInfo?.price || 0
-      nights += 1
-      cursor = addDays(cursor, 1)
-    }
-    
-    return { nights, total }
   }
 
   // Calculate price when dates or guest numbers change
@@ -398,9 +310,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
     // the page navigates away to Cardcom, keeping the button disabled.
   }
 
-  const monthLabel = new Intl.DateTimeFormat('he-IL', { month: 'long', year: 'numeric' }).format(currentMonth)
-  const { nights } = calculateTotal()
-  const total = calculatedPrice !== null ? calculatedPrice : 0
+  const nights = checkInDate && checkOutDate ? Math.round((checkOutDate.getTime() - checkInDate.getTime()) / 86_400_000) : 0
   const isTestMode2 = typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('test'))
   const displayPrice = isTestMode2 ? 1 : (calculatedPrice ?? 0)
 
@@ -409,23 +319,6 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
     const currentMonthStart = startOfMonth(new Date())
     return currentMonth > currentMonthStart
   }
-
-  // Scroll to booking button when dates are selected
-  useEffect(() => {
-    if (checkInDate && checkOutDate) {
-      // Wait for animation to start, then scroll
-      setTimeout(() => {
-        const summaryElement = document.querySelector('.selection-summary')
-        if (summaryElement) {
-          summaryElement.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'end',
-            inline: 'nearest'
-          })
-        }
-      }, 350)
-    }
-  }, [checkInDate, checkOutDate])
 
   // שלב 3 — הצגת תוצאת תשלום inline
   if (paymentStatus === 'success') {
@@ -454,7 +347,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
         <div style={{ width: '80px', height: '80px', background: 'linear-gradient(135deg,#ff9800,#f57c00)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '2.5rem', color: 'white' }}>↩</div>
         <h2 style={{ color: '#e65100', marginBottom: '8px' }}>ביטלת את התשלום</h2>
         <p style={{ color: '#666', marginBottom: '24px' }}>לא בוצע חיוב. התאריכים שבחרת עדיין פנויים.</p>
-        <button onClick={() => { setPaymentStatus('idle'); setShowBookingForm(true) }} style={{ background: 'linear-gradient(135deg,#667eea,#764ba2)', color: 'white', border: 'none', padding: '14px 32px', borderRadius: '30px', fontWeight: 600, cursor: 'pointer', fontSize: '1rem' }}>חזרה לטופס</button>
+        <button onClick={() => { setPaymentStatus('idle'); setShowBookingForm(true) }} style={{ background: 'linear-gradient(135deg,#0f766e,#115e59)', color: 'white', border: 'none', padding: '14px 32px', borderRadius: '30px', fontWeight: 600, cursor: 'pointer', fontSize: '1rem' }}>חזרה לטופס</button>
       </div>
     )
   }
@@ -466,7 +359,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
         <h2 style={{ color: '#c62828', marginBottom: '8px' }}>שגיאה בתשלום</h2>
         <p style={{ color: '#666', marginBottom: '8px' }}>{(paymentResult as { error?: string } | null)?.error ?? 'אירעה שגיאה בעיבוד התשלום.'}</p>
         <p style={{ color: '#888', fontSize: '0.9rem', marginBottom: '24px' }}>לא בוצע חיוב.</p>
-        <button onClick={() => { setPaymentStatus('idle'); setShowBookingForm(true) }} style={{ background: 'linear-gradient(135deg,#667eea,#764ba2)', color: 'white', border: 'none', padding: '14px 32px', borderRadius: '30px', fontWeight: 600, cursor: 'pointer', fontSize: '1rem' }}>נסה שוב</button>
+        <button onClick={() => { setPaymentStatus('idle'); setShowBookingForm(true) }} style={{ background: 'linear-gradient(135deg,#0f766e,#115e59)', color: 'white', border: 'none', padding: '14px 32px', borderRadius: '30px', fontWeight: 600, cursor: 'pointer', fontSize: '1rem' }}>נסה שוב</button>
       </div>
     )
   }
@@ -484,7 +377,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
         <button
           onClick={() => window.open(paymentUrl, '_blank')}
           style={{
-            background: 'linear-gradient(135deg,#667eea,#764ba2)',
+            background: 'linear-gradient(135deg,#0f766e,#115e59)',
             color: 'white',
             border: 'none',
             padding: '14px 32px',
@@ -501,7 +394,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
         </button>
         <button
           onClick={() => { setPaymentUrl(null); setShowBookingForm(true) }}
-          style={{ background: 'transparent', border: '2px solid #667eea', color: '#667eea', padding: '10px 24px', borderRadius: '25px', fontWeight: 600, cursor: 'pointer', fontSize: '0.95rem' }}
+          style={{ background: 'transparent', border: '2px solid #0f766e', color: '#0f766e', padding: '10px 24px', borderRadius: '25px', fontWeight: 600, cursor: 'pointer', fontSize: '0.95rem' }}
         >
           ← חזרה לטופס
         </button>
@@ -513,16 +406,17 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
     return (
       <div style={{
         width: '100%',
-        maxWidth: '600px',
+        maxWidth: '640px',
         margin: '0 auto',
+        padding: '20px',
         direction: 'rtl'
       }}>
         <button 
           onClick={() => setShowBookingForm(false)}
           style={{
-            background: 'linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%)',
-            border: '2px solid #667eea',
-            color: '#667eea',
+            background: 'linear-gradient(135deg, rgba(15, 118, 110, 0.1) 0%, rgba(17, 94, 89, 0.1) 100%)',
+            border: '2px solid #0f766e',
+            color: '#0f766e',
             fontSize: '1rem',
             cursor: 'pointer',
             marginBottom: '20px',
@@ -536,12 +430,12 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
         </button>
         
         <div style={{
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          background: 'linear-gradient(135deg, #0f766e 0%, #115e59 100%)',
           color: 'white',
           padding: '25px',
           borderRadius: '16px',
           marginBottom: '25px',
-          boxShadow: '0 10px 30px rgba(102, 126, 234, 0.3)'
+          boxShadow: '0 10px 30px rgba(15, 118, 110, 0.3)'
         }}>
           <h3 style={{ margin: '0 0 20px 0', fontSize: '1.4rem', textAlign: 'center' }}>פרטי ההזמנה</h3>
           <div style={{
@@ -763,7 +657,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
               borderRadius: '12px',
               marginBottom: '20px',
               textAlign: 'center',
-              border: '2px solid #667eea'
+              border: '2px solid #0f766e'
             }}>
               <div style={{ fontSize: '0.95rem', color: '#666', marginBottom: '8px' }}>
                 סכום לתשלום
@@ -771,7 +665,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
               <div style={{ 
                 fontSize: '2.2rem', 
                 fontWeight: 700, 
-                color: '#667eea',
+                color: '#0f766e',
                 marginBottom: '8px'
               }}>
                 ₪{calculatedPrice.toLocaleString()}
@@ -781,7 +675,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
                   {nights} {nights === 1 ? 'לילה אחד' : 'לילות'} • {priceBreakdown.numAdult} מבוגרים
                   {priceBreakdown.numChild > 0 && ` • ${priceBreakdown.numChild} ילדים`}
                   {priceBreakdown.totalSurcharge > 0 && (
-                    <div style={{ marginTop: '5px', color: '#667eea' }}>
+                    <div style={{ marginTop: '5px', color: '#0f766e' }}>
                       כולל תוספת אורחים: ₪{priceBreakdown.totalSurcharge.toLocaleString()}
                     </div>
                   )}
@@ -817,7 +711,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
               width: '100%',
               background: (submitting || calculatedPrice === null || calculatingPrice)
                 ? '#ccc'
-                : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                : 'linear-gradient(135deg, #0f766e 0%, #115e59 100%)',
               color: 'white',
               border: 'none',
               padding: '16px',
@@ -826,7 +720,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
               fontWeight: 700,
               cursor: (submitting || calculatedPrice === null || calculatingPrice) ? 'not-allowed' : 'pointer',
               transition: 'all 0.3s',
-              boxShadow: '0 8px 20px rgba(102, 126, 234, 0.3)',
+              boxShadow: '0 8px 20px rgba(15, 118, 110, 0.3)',
               marginTop: '10px',
               opacity: (submitting || calculatedPrice === null || calculatingPrice) ? 0.5 : 1
             }}
@@ -838,642 +732,104 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
     )
   }
 
+  const clearDates = () => {
+    setPriceError(null)
+    setCheckInDate(null)
+    setCheckOutDate(null)
+  }
+
+  // While choosing a check-out, the band follows the pointer over days that can end the stay.
+  const rangeEnd = checkOutDate ?? (hoveredDate && dayAction(hoveredDate).type === 'check-out' ? hoveredDate : null)
+  const minStay = checkInDate ? availabilityMap[toKey(checkInDate)]?.minStay || 1 : 1
+  const hint = !checkInDate
+    ? 'בחרו תאריך כניסה'
+    : !checkOutDate
+      ? `בחרו תאריך יציאה${minStay > 1 ? `, לפחות ${nightsLabel(minStay)}` : ''}`
+      : nightsLabel(nights)
+
   return (
-    <div className="booking-calendar">
-      <div className="calendar-header">
-        <button 
-          onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-          title="חודש קדימה"
-        >
-          ← קדימה
-        </button>
-        <h3>{monthLabel}</h3>
-        <button 
-          onClick={() => canGoBackward() && setCurrentMonth(addMonths(currentMonth, -1))}
-          title={canGoBackward() ? "חודש אחורה" : "לא ניתן לחזור לתאריכים שעברו"}
+    <div className={styles.calendar}>
+      <div className={styles.dates}>
+        {([['כניסה', checkInDate, !checkInDate], ['יציאה', checkOutDate, !!checkInDate && !checkOutDate]] as const).map(([label, date, active]) => (
+          <div key={label} className={`${styles.date} ${active ? styles.dateActive : ''}`}>
+            <span className={styles.dateLabel}>{label}</span>
+            <span className={`${styles.dateValue} ${date ? '' : styles.dateEmpty}`}>{date ? shortDate.format(date) : 'טרם נבחר'}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className={styles.status}>
+        {loadFailed ? (
+          <>
+            <span role="alert" className={styles.error}>לא הצלחנו לטעון את הזמינות.</span>
+            <button type="button" className={styles.textButton} onClick={() => setLoadFailed(false)}>לנסות שוב</button>
+          </>
+        ) : (
+          <>
+            {priceError ? <span role="alert" className={styles.error}>{priceError}</span> : <span role="status">{hint}</span>}
+            {checkInDate && <button type="button" className={styles.textButton} onClick={clearDates}>ניקוי</button>}
+          </>
+        )}
+      </div>
+
+      <div className={styles.months}>
+        {[currentMonth, addMonths(currentMonth, 1)].map((month) => (
+          <CalendarMonth
+            key={monthKey(month)}
+            month={month}
+            loading={!loadFailed && !loadedMonths.has(monthKey(month))}
+            toKey={toKey}
+            todayKey={todayKey}
+            checkIn={checkInDate && toKey(checkInDate)}
+            checkOut={checkOutDate && toKey(checkOutDate)}
+            rangeEnd={rangeEnd && toKey(rangeEnd)}
+            nights={availabilityMap}
+            getAction={dayAction}
+            onSelect={handleDateClick}
+            onHover={setHoveredDate}
+          />
+        ))}
+        <button
+          type="button"
+          className={`${styles.nav} ${styles.previous}`}
+          aria-label="לחודש הקודם"
           disabled={!canGoBackward()}
+          onClick={() => setCurrentMonth(addMonths(currentMonth, -1))}
         >
-          אחורה →
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+        <button
+          type="button"
+          className={`${styles.nav} ${styles.next}`}
+          aria-label="לחודש הבא"
+          onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
         </button>
       </div>
 
-      {loading ? (
-        <div className="calendar-loading">טוען...</div>
-      ) : (
-        <>
-          <div className="calendar-grid">
-            <div className="weekday-header">א</div>
-            <div className="weekday-header">ב</div>
-            <div className="weekday-header">ג</div>
-            <div className="weekday-header">ד</div>
-            <div className="weekday-header">ה</div>
-            <div className="weekday-header">ו</div>
-            <div className="weekday-header">ש</div>
-
-            {days.map((date, index) => {
-              const key = toKey(date)
-              const dayInfo = availabilityMap[key]
-              const isCurrentMonth = date.getMonth() === currentMonth.getMonth()
-              
-              return (
-                <div
-                  key={index}
-                  className={getDayClassName(date)}
-                  onClick={() => handleDateClick(date)}
-                >
-                  <div className="day-number">{date.getDate()}</div>
-                  {isCurrentMonth && dayInfo?.available && (
-                    <div className="day-price">₪{dayInfo.price}</div>
-                  )}
-                  {isCurrentMonth && isTakenCheckOutOption(date) && <div className="day-price">יציאה</div>}
-                </div>
-              )
-            })}
-          </div>
-
-          <div className="calendar-legend">
-            <div className="legend-item">
-              <span className="legend-color available"></span>
-              <span>זמין</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-color unavailable"></span>
-              <span>תפוס</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-color selected"></span>
-              <span>נבחר</span>
-            </div>
-          </div>
-
-          {checkInDate && checkOutDate && (
-            <div className="selection-summary">
-              <div className="summary-content">
-                <div className="summary-dates">
-                  <div>
-                    <strong>כניסה:</strong> {checkInDate.toLocaleDateString('he-IL')}
-                  </div>
-                  <div>
-                    <strong>יציאה:</strong> {checkOutDate.toLocaleDateString('he-IL')}
-                  </div>
-                  <div>
-                    <strong>{nights} לילות</strong>
-                  </div>
-                </div>
-                {priceError && <div className="selection-hint" role="alert">{priceError}</div>}
-              </div>
-              <button className="book-now-button" onClick={handleBookNow} disabled={!!priceError}>
-                המשך להזמנה
-              </button>
-            </div>
+      <div className={styles.footer}>
+        <div aria-live="polite">
+          {calculatingPrice ? (
+            <div className={styles.totalNote}>מחשבים מחיר...</div>
+          ) : checkOutDate && calculatedPrice !== null ? (
+            <>
+              <div className={styles.total}>₪{calculatedPrice.toLocaleString()}</div>
+              <div className={styles.totalNote}>{nightsLabel(nights)}, {guestsLabel(numAdult, numChild)}</div>
+            </>
+          ) : (
+            <div className={styles.totalNote}>המחיר יוצג אחרי בחירת התאריכים</div>
           )}
-
-          {checkInDate && !checkOutDate && priceError && (
-            <div className="selection-hint" role="alert">
-              {priceError}
-            </div>
-          )}
-
-          {!checkInDate && (
-            <div className="selection-hint">
-              בחר תאריך כניסה ויציאה להזמנה
-            </div>
-          )}
-        </>
-      )}
-
-      <style jsx>{`
-        .booking-calendar {
-          width: 100%;
-          max-width: 900px;
-          margin: 0 auto;
-          direction: rtl;
-        }
-
-        .calendar-header {
-          display: flex;
-          flex-direction: row;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 20px;
-          padding: 0 10px;
-          direction: ltr;
-        }
-
-        .calendar-header h3 {
-          margin: 0;
-          font-size: 1.5rem;
-          font-weight: 600;
-          color: #333;
-        }
-
-        .calendar-header button {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          border: none;
-          color: white;
-          padding: 10px 20px;
-          border-radius: 20px;
-          cursor: pointer;
-          font-size: 0.95rem;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 5px;
-          transition: all 0.2s;
-          white-space: nowrap;
-        }
-
-        .calendar-header button:hover:not(:disabled) {
-          transform: scale(1.1);
-        }
-        
-        .calendar-header button:disabled {
-          background: linear-gradient(135deg, #ccc 0%, #aaa 100%);
-          cursor: not-allowed;
-          opacity: 0.5;
-        }
-
-        .calendar-loading {
-          text-align: center;
-          padding: 40px;
-          color: #666;
-        }
-
-        .calendar-grid {
-          display: grid;
-          grid-template-columns: repeat(7, 1fr);
-          gap: 4px;
-          margin-bottom: 20px;
-        }
-
-        .weekday-header {
-          text-align: center;
-          font-weight: 600;
-          padding: 8px;
-          color: #666;
-          font-size: 0.9rem;
-        }
-
-        .calendar-day {
-          aspect-ratio: 1;
-          border: 1px solid #e0e0e0;
-          border-radius: 4px;
-          padding: 3px;
-          cursor: pointer;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          transition: all 0.2s;
-          background: white;
-          min-height: 50px;
-          max-height: 65px;
-        }
-
-        .calendar-day.other-month {
-          opacity: 0.3;
-        }
-
-        .calendar-day.past {
-          background: #f5f5f5;
-          cursor: not-allowed;
-          color: #999;
-        }
-
-        .calendar-day.unavailable {
-          background: #ffebee;
-          border-color: #ef5350;
-          cursor: not-allowed;
-          color: #999;
-        }
-
-        .calendar-day.check-out-option {
-          border: 2px dashed #667eea;
-        }
-
-        .calendar-day.available:hover,
-        .calendar-day.check-out-option:hover {
-          border-color: #667eea;
-          transform: scale(1.05);
-        }
-
-        .calendar-day.check-in,
-        .calendar-day.check-out {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          border-color: #667eea;
-          color: white;
-        }
-
-        .calendar-day.in-range {
-          background: #e3f2fd;
-          border-color: #2196f3;
-        }
-
-        .calendar-day.today {
-          box-shadow: 0 0 0 3px #ff9800;
-        }
-
-        .day-number {
-          font-weight: 600;
-          font-size: 0.85rem;
-          margin-bottom: 1px;
-        }
-
-        .day-price {
-          font-size: 0.7rem;
-          color: #666;
-        }
-
-        .calendar-day.check-in .day-price,
-        .calendar-day.check-out .day-price {
-          color: white;
-        }
-
-        .calendar-legend {
-          display: flex;
-          justify-content: center;
-          gap: 20px;
-          margin-bottom: 20px;
-          padding: 15px;
-          background: #f9f9f9;
-          border-radius: 8px;
-        }
-
-        .legend-item {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          font-size: 0.9rem;
-        }
-
-        .legend-color {
-          width: 20px;
-          height: 20px;
-          border-radius: 4px;
-          border: 2px solid #ddd;
-        }
-
-        .legend-color.available {
-          background: white;
-          border-color: #e0e0e0;
-        }
-
-        .legend-color.unavailable {
-          background: #ffebee;
-          border-color: #ef5350;
-        }
-
-        .legend-color.selected {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          border-color: #667eea;
-        }
-
-        .selection-hint {
-          text-align: center;
-          padding: 20px;
-          color: #666;
-          font-size: 1.1rem;
-        }
-
-        .selection-summary {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          padding: 20px;
-          border-radius: 12px;
-          margin-top: 20px;
-          position: sticky;
-          bottom: 0;
-          z-index: 10;
-          box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
-          animation: slideInUp 0.3s ease-out;
-        }
-        
-        @keyframes slideInUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        
-        @keyframes gentlePulse {
-          0%, 100% {
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-          }
-          50% {
-            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
-          }
-        }
-
-        .summary-content {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 15px;
-        }
-
-        .summary-dates {
-          display: flex;
-          gap: 20px;
-        }
-
-        .summary-total {
-          text-align: left;
-        }
-
-        .total-label {
-          font-size: 0.9rem;
-          opacity: 0.9;
-        }
-
-        .total-amount {
-          font-size: 1.8rem;
-          font-weight: 700;
-        }
-
-        .book-now-button {
-          width: 100%;
-          background: white;
-          color: #667eea;
-          border: none;
-          padding: 15px;
-          border-radius: 8px;
-          font-size: 1.1rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-          position: relative;
-          overflow: hidden;
-          animation: gentlePulse 2s ease-in-out infinite;
-        }
-        
-        .book-now-button::before {
-          content: '';
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          width: 0;
-          height: 0;
-          border-radius: 50%;
-          background: rgba(102, 126, 234, 0.1);
-          transform: translate(-50%, -50%);
-          transition: width 0.6s, height 0.6s;
-        }
-        
-        .book-now-button:hover::before {
-          width: 300px;
-          height: 300px;
-        }
-
-        .book-now-button:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
-          animation: none;
-        }
-        
-        .book-now-button:active {
-          transform: translateY(0);
-          animation: none;
-        }
-
-        .booking-form-container {
-          width: 100%;
-          max-width: 600px;
-          margin: 0 auto;
-          direction: rtl;
-        }
-
-        .back-button {
-          background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
-          border: 2px solid #667eea;
-          color: #667eea;
-          font-size: 1rem;
-          cursor: pointer;
-          margin-bottom: 20px;
-          padding: 10px 20px;
-          border-radius: 25px;
-          font-weight: 600;
-          transition: all 0.3s;
-        }
-
-        .back-button:hover {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          transform: translateX(5px);
-        }
-
-        .booking-summary {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          padding: 25px;
-          border-radius: 16px;
-          margin-bottom: 25px;
-          box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
-        }
-
-        .booking-summary h3 {
-          margin: 0 0 20px 0;
-          font-size: 1.4rem;
-          text-align: center;
-        }
-
-        .dates-summary {
-          display: flex;
-          flex-direction: row;
-          justify-content: space-around;
-          align-items: center;
-          gap: 20px;
-          background: rgba(255, 255, 255, 0.15);
-          padding: 15px;
-          border-radius: 10px;
-          flex-wrap: wrap;
-        }
-
-        .dates-summary > div {
-          display: flex;
-          align-items: center;
-          gap: 5px;
-        }
-
-        .total-price {
-          grid-column: 1 / -1;
-          font-size: 1.5rem;
-          padding-top: 15px;
-          margin-top: 15px;
-          border-top: 2px solid rgba(255, 255, 255, 0.3);
-          text-align: center;
-          font-weight: 700;
-        }
-
-        .booking-form {
-          background: white;
-          padding: 30px;
-          border-radius: 16px;
-          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        }
-
-        .form-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 15px;
-          margin-bottom: 20px;
-        }
-
-        .form-group {
-          margin-bottom: 20px;
-        }
-
-        .form-group label {
-          display: block;
-          margin-bottom: 10px;
-          font-weight: 600;
-          color: #333;
-          font-size: 0.95rem;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-          width: 100%;
-          padding: 14px 16px;
-          border: 2px solid #e0e0e0;
-          border-radius: 10px;
-          font-size: 1rem;
-          transition: all 0.3s;
-          background: #fafafa;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-          outline: none;
-          border-color: #667eea;
-          background: white;
-          box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-        }
-
-        .form-group textarea {
-          resize: vertical;
-          font-family: inherit;
-        }
-
-        .submit-booking-button {
-          width: 100%;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          border: none;
-          padding: 16px;
-          border-radius: 12px;
-          font-size: 1.15rem;
-          font-weight: 700;
-          cursor: pointer;
-          transition: all 0.3s;
-          box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
-          margin-top: 10px;
-        }
-
-        .submit-booking-button:hover:not(:disabled) {
-          transform: translateY(-2px);
-          box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
-        }
-
-        .submit-booking-button:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-          transform: none;
-        }
-
-        .error-message {
-          background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
-          color: #c62828;
-          padding: 15px;
-          border-radius: 10px;
-          margin-bottom: 20px;
-          text-align: center;
-          font-weight: 600;
-          border: 2px solid #ef5350;
-        }
-
-        .booking-success {
-          text-align: center;
-          padding: 60px 20px;
-        }
-
-        .success-icon {
-          width: 80px;
-          height: 80px;
-          background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
-          color: white;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 3rem;
-          margin: 0 auto 20px;
-        }
-
-        .booking-success h3 {
-          color: #4caf50;
-          margin-bottom: 10px;
-        }
-
-        .booking-success p {
-          color: #666;
-          font-size: 1.1rem;
-        }
-
-        @media (max-width: 768px) {
-          .calendar-grid {
-            gap: 4px;
-          }
-
-          .calendar-day {
-            padding: 4px;
-          }
-
-          .day-number {
-            font-size: 0.9rem;
-          }
-
-          .day-price {
-            font-size: 0.75rem;
-          }
-
-          .summary-content {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 15px;
-          }
-
-          .summary-dates {
-            flex-direction: column;
-            gap: 10px;
-          }
-
-          .form-row {
-            grid-template-columns: 1fr;
-          }
-          
-          .selection-summary {
-            padding: 15px;
-            margin-top: 15px;
-            margin-left: -20px;
-            margin-right: -20px;
-            margin-bottom: -20px;
-            border-radius: 12px 12px 0 0;
-          }
-          
-          .book-now-button {
-            font-size: 1.05rem;
-            padding: 16px;
-            font-weight: 700;
-          }
-        }
-      `}</style>
+        </div>
+        <button
+          type="button"
+          className={styles.continue}
+          onClick={handleBookNow}
+          disabled={!checkOutDate || calculatingPrice || calculatedPrice === null}
+        >
+          המשך להזמנה
+        </button>
+      </div>
     </div>
   )
 }
