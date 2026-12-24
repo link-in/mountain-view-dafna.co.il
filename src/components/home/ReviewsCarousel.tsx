@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect } from 'react'
 import { Container } from 'react-bootstrap'
+import MdiIcon from './MdiIcon'
 import { Icon } from '@iconify/react'
 import { reviews as staticReviews, Review } from '@/data/reviews'
 import { property } from '@/lib/property'
@@ -139,7 +140,10 @@ const ReviewsCarousel = () => {
       <Container>
         <div className="section-head">
           <div>
-            <h2 className="section-title">ביקורות אורחים</h2>
+            <h2 className="section-title with-icon">
+              <MdiIcon name="quote" size={32} />
+              ביקורות אורחים
+            </h2>
             <p className="section-lead">מילים אמיתיות מאנשים שהתארחו אצלנו וחזרו הביתה עם חיוך.</p>
             <a className="guest-rating" href={property.airbnbUrl} target="_blank" rel="noopener noreferrer">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

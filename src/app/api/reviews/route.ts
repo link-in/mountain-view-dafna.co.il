@@ -5,6 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { UNNAMED_AIRBNB_GUEST } from '@/lib/reviews/mapReviews'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -56,7 +57,7 @@ export async function GET(request: NextRequest) {
 
     // Get query parameters
     const searchParams = request.nextUrl.searchParams
-    const limit = parseInt(searchParams.get('limit') || '20')
+    const limit = parseInt(searchParams.get('limit') || '50')
     const source = searchParams.get('source') // Optional filter by source
 
     // Build query
@@ -99,7 +100,7 @@ export async function GET(request: NextRequest) {
     // Transform to match existing Review interface
     const transformedReviews = reviews.map((r) => ({
       id: r.external_id,
-      userName: r.user_name,
+      userName: r.user_name.startsWith(UNNAMED_AIRBNB_GUEST) ? 'אורחים מ-Airbnb' : r.user_name,
       userImage: r.user_image || generateDefaultAvatar(r.user_name, r.source),
       location: r.location,
       rating: r.rating,

@@ -32,9 +32,13 @@ LowProfile v11, ‏`src/lib/cardcom/client.ts`.
 - טלפון הבעלים מגיע מ-`OWNER_WHATSAPP_NUMBER`, בשני ה-webhooks. (`OWNER_PHONE_NUMBER` עדיין נקרא כגיבוי, אבל לא צריך להגדיר אותו.)
 
 ## ביקורות
-`src/lib/reviews/`. ביקורות מ-Google Places, ומ-Airbnb ו-Booking דרך Beds24. הן נשמרות בטבלה `reviews` ב-Supabase ומוצגות ב-`ReviewsCarousel`.
-- הסנכרון רץ פעם ביום ב-`/api/cron/sync-reviews` (מוגן ב-`CRON_SECRET`).
-- שמות של אורחי Airbnb לפעמים לא מגיעים. מתקנים אותם ידנית בטבלה `reviews`.
+`src/lib/reviews/`. ביקורות מ-Airbnb ומ-Booking דרך Beds24 (`beds24-reviews.ts`), ומ-Google דרך Places API (`google-places-service.ts`). הן נשמרות בטבלה `reviews` ב-Supabase ומוצגות ב-`ReviewsCarousel`.
+- הסנכרון רץ פעם ביום ב-`/api/cron/sync-reviews`. **בלי `CRON_SECRET` ב-Vercel הוא לא רץ** (מחזיר 503). זה מה שעצר את הביקורות בפברואר 2026. אפשר להריץ ידנית ב-Vercel: ‏Settings → Cron Jobs → Run.
+- פלטפורמה שנכשלת לא עוצרת את האחרות: היא נרשמת ב-`errors`, והתשובה היא 500.
+- Google צריך `GOOGLE_PLACES_API_KEY` ו-`GOOGLE_PLACE_ID` (לא מוגדרים ב-24.12.2026), ומחזיר עד 5 ביקורות. בלעדיהם הוא מדולג.
+- Airbnb שולח ביקורות בלי שם. השם הפרטי נלקח מההזמנה ב-Beds24 לפי קוד האישור, ולא נשמר שם משפחה. הזמנות כבר לא מועתקות לטבלה `bookings`.
+- הסנכרון שומר על מה שתוקן ידנית בטבלה: שם (`user_name`) והסתרה (`is_active = false`).
+- ביקורת בלי ציון או בלי טקסט לא נשמרת.
 
 ## Google Hotels ו-SEO
 - `/api/hotel-feed`: מחירים יומיים בשביל Google Hotels (קישורי הזמנה חינמיים). המחיר זהה למחיר באתר.

@@ -24,7 +24,7 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 ## Commands
 - `npm run dev`: dev server on port 3000
 - `npm run build`: production build (the main correctness check)
-- `npm test`: unit tests with Node's built-in runner (Node 22.18+, no dependency). They cover the calendar date selection, recording a paid booking in Beds24, and the owner alert
+- `npm test`: unit tests with Node's built-in runner (Node 22.18+, no dependency). They cover the calendar date selection, recording a paid booking in Beds24, the owner alert, and the reviews mapping
 - `npm run format`: prettier
 
 ## Layout
@@ -37,7 +37,7 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 - `src/app/api/webhook/route.ts` handles only property `BEDS24_PROPERTY_ID` (306559); bookings of other properties are ignored. The owner phone comes from `OWNER_WHATSAPP_NUMBER`
 - `next.config.ts`: 301 redirects from old template paths (`/shop`, `/blog`, `/portfolio`, `/home`, `/about`, `/contact`, `/service`) to `/`. There is no middleware/proxy. Don't disallow these paths in `robots.ts`, or Google never sees the 301s
 - `public/sw.js`: a retired service worker that unregisters itself (an old PWA registered one for every visitor). Delete it a few months after Dec 2026
-- `src/lib/`: service clients: `pricing/directQuote` (all price calculation), `cardcom`, `invoice4u`, `beds24/tokenManager` (auto token refresh, use `fetchWithTokenRefresh`), `whatsapp` (provider factory: whapi/mock), `reviews`, `bookings`, `payment-audit`
+- `src/lib/`: service clients: `pricing/directQuote` (all price calculation), `cardcom`, `invoice4u`, `beds24/tokenManager` (auto token refresh, use `fetchWithTokenRefresh`), `whatsapp` (provider factory: whapi/mock), `reviews`, `payment-audit`
 
 ## Booking / payment flow
 1. The guest picks dates → `availability` (calendar prices + `minStay`) + `calculate-price` (quote)
