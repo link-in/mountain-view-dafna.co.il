@@ -1424,11 +1424,16 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
 
         @media (max-width: 768px) {
           .calendar-grid {
+            grid-template-columns: repeat(7, minmax(0, 1fr));
             gap: 4px;
           }
 
+          /* Without this, aspect-ratio turns the minimum height into a minimum width
+             and the Saturday column is pushed out of the window. */
           .calendar-day {
-            padding: 4px;
+            aspect-ratio: auto;
+            min-width: 0;
+            padding: 4px 0;
           }
 
           .day-number {
