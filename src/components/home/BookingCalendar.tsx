@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useMemo } from 'react'
+import { getDayAction } from '@/lib/booking/calendarSelection'
 import { property } from '@/lib/property'
 
 // Date utility functions
@@ -188,76 +189,34 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
     return result
   }, [currentMonth])
 
+  const dayAction = (date: Date) =>
+    getDayAction(toKey(date), {
+      today: todayKey,
+      checkIn: checkInDate && toKey(checkInDate),
+      checkOut: checkOutDate && toKey(checkOutDate),
+      nights: availabilityMap,
+    })
+
+  // A taken day that can end the chosen stay: the guest leaves that morning.
+  const isTakenCheckOutOption = (date: Date) =>
+    availabilityMap[toKey(date)]?.available === false && dayAction(date).type === 'check-out'
+
   const handleDateClick = (date: Date) => {
-    const key = toKey(date)
-    const dayInfo = availabilityMap[key]
-    
-    // Can't select past dates
-    if (date < today) {
-      return
-    }
-    
-    // Can't select unavailable dates
-    if (!dayInfo?.available) {
-      return
-    }
-
-    // First click = check-in
-    if (!checkInDate) {
-      setPriceError(null)
-      setCheckInDate(date)
-      setCheckOutDate(null)
-      return
-    }
-
-    // Second click = check-out
-    if (checkInDate && !checkOutDate) {
-      if (date <= checkInDate) {
-        // Reset if selecting earlier date
+    const action = dayAction(date)
+    switch (action.type) {
+      case 'check-in':
+        setPriceError(null)
         setCheckInDate(date)
         setCheckOutDate(null)
-      } else {
-        // Validate all dates in range are available
-        let cursor = addDays(checkInDate, 1)
-        let allAvailable = true
-        while (cursor < date) {
-          const cursorKey = toKey(cursor)
-          const cursorInfo = availabilityMap[cursorKey]
-          if (!cursorInfo?.available) {
-            allAvailable = false
-            break
-          }
-          cursor = addDays(cursor, 1)
-        }
-        
-        // Every night must meet its own minimum stay (as Beds24 and the booking channels check it).
-        let requiredNights = 1
-        for (let night = checkInDate; night < date; night = addDays(night, 1)) {
-          requiredNights = Math.max(requiredNights, availabilityMap[toKey(night)]?.minStay || 1)
-        }
-        const selectedNights = Math.round((date.getTime() - checkInDate.getTime()) / 86_400_000)
-
-        if (allAvailable && selectedNights < requiredNights) {
-          setPriceError(`בתאריכים האלה אפשר להזמין לפחות ${requiredNights} לילות`)
-          return
-        }
-
-        if (allAvailable) {
-          setPriceError(null)
-          setCheckOutDate(date)
-        } else {
-          // Can't book - there are unavailable days in range
-          setCheckInDate(date)
-          setCheckOutDate(null)
-        }
-      }
-      return
+        break
+      case 'check-out':
+        setPriceError(null)
+        setCheckOutDate(date)
+        break
+      case 'min-stay':
+        setPriceError(`בתאריכים האלה אפשר להזמין לפחות ${action.requiredNights} לילות`)
+        break
     }
-
-    // Third click = reset
-    setPriceError(null)
-    setCheckInDate(date)
-    setCheckOutDate(null)
   }
 
   const getDayClassName = (date: Date) => {
@@ -283,12 +242,15 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
     
     if (isPast) {
       classes += ' past'
+    } else if (isCheckOut) {
+      // Before "unavailable": the night of the check-out day may be taken.
+      classes += ' check-out'
+    } else if (isTakenCheckOutOption(date)) {
+      classes += ' check-out-option'
     } else if (!isAvailable) {
       classes += ' unavailable'
     } else if (isCheckIn) {
       classes += ' check-in'
-    } else if (isCheckOut) {
-      classes += ' check-out'
     } else if (isInRange) {
       classes += ' in-range'
     } else if (isAvailable) {
@@ -923,6 +885,7 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
                   {isCurrentMonth && dayInfo?.available && (
                     <div className="day-price">₪{dayInfo.price}</div>
                   )}
+                  {isCurrentMonth && isTakenCheckOutOption(date) && <div className="day-price">יציאה</div>}
                 </div>
               )
             })}
@@ -1084,7 +1047,12 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
           color: #999;
         }
 
-        .calendar-day.available:hover {
+        .calendar-day.check-out-option {
+          border: 2px dashed #667eea;
+        }
+
+        .calendar-day.available:hover,
+        .calendar-day.check-out-option:hover {
           border-color: #667eea;
           transform: scale(1.05);
         }
