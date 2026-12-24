@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Open_Sans, Poppins, Rubik } from 'next/font/google'
 
 import 'bootstrap/dist/css/bootstrap.min.css'
@@ -6,7 +6,6 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import '@/assets/scss/style.scss'
 import GoogleTagManager from './components/GoogleTagManager'
 import GoogleAnalytics from './components/GoogleAnalytics'
-import PWAInstallPrompt from './components/PWAInstallPrompt'
 
 const openSans = Open_Sans({
   display: 'swap',
@@ -35,7 +34,6 @@ const rubik = Rubik({
 export const metadata: Metadata = {
   title: 'נוף הרים בדפנה',
   description: 'מערכת ניהול אירוח - נוף הרים בדפנה',
-  manifest: '/manifest.json?v=3',
   icons: {
     icon: [
       { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
@@ -45,18 +43,6 @@ export const metadata: Metadata = {
     apple: [
       { url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
     ],
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'default',
-    title: 'נוף הרים בדפנה',
-  },
-  themeColor: '#0d9488',
-  viewport: {
-    width: 'device-width',
-    initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
   },
   openGraph: {
     type: 'website',
@@ -82,6 +68,12 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0d9488',
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -95,16 +87,11 @@ export default function RootLayout({
   return (
     <html lang="he">
       <head>
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="נוף הרים בדפנה" />
-        <meta name="mobile-web-app-capable" content="yes" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
       <body className={`${openSans.className} ${poppins.variable} ${rubik.variable}`}>
         <GoogleTagManager gtmId={gtmId} />
         <GoogleAnalytics measurementId={gaId} />
-        <PWAInstallPrompt />
         {children}
       </body>
     </html>

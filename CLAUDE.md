@@ -2,7 +2,7 @@
 
 ## Project
 Website + direct booking for **נוף הרים בדפנה** (mountain-view-dafna.co.il), a vacation rental in Dafna.
-The repo still contains leftover code from **Hostly** (a multi-tenant host platform: `/dashboard`, `/admin`, NextAuth login, subdomain landing pages, subscriptions, hostly.co.il handling). **Hostly has moved to a separate system and is unrelated to this site.** That code is being removed (phase 2 of the refresh plan). Don't extend it or preserve its abstractions; the goal is a repo that contains only the cabin's showcase + direct-booking site.
+The repo contains only the cabin's showcase + direct-booking site: no login, no dashboard, no admin. **Hostly**, a multi-tenant host platform that used to live here, moved to a separate system, and its code was removed in refresh phase 2. Don't reintroduce multi-tenant logic. The Supabase project is **shared with the new Hostly system**: never drop or alter tables you didn't create.
 UI is Hebrew / RTL.
 
 ## Active work: site refresh
@@ -18,7 +18,6 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 ## Stack
 - Next.js 16 (App Router), React 19, TypeScript, Bootstrap 5 + SCSS (`src/assets/scss`)
 - Supabase (Postgres): `src/lib/supabase/{client,server}.ts`. Use `createAdminClient()` (service role) in server routes
-- NextAuth Credentials + JWT (`src/lib/auth/authOptions.ts`); users live in the Supabase `users` table; roles are `admin` and `owner`
 - Deployed on Vercel. `vercel.json` defines a daily cron at `/api/cron/sync-reviews`
 - External services: Beds24 v2 (bookings/inventory), Cardcom LowProfile v11 (payments), Invoice4U (receipts), Whapi (WhatsApp), Google Places (reviews)
 
@@ -32,9 +31,9 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 - `src/app/api/public/*`: public API (`availability`, `calculate-price`, `payment/init`, `payment/verify`)
 - `src/app/api/cardcom/webhook/route.ts`: **the real payment webhook** (see flow below)
 - `src/app/api/webhook/route.ts`: Beds24 webhook (bookings from other channels) → WhatsApp to the guest and the owner. The payload may or may not have a `booking` wrapper
-- `src/app/dashboard/*`, `src/app/admin/*`: owner dashboard and admin panel
-- `src/app/[site]`, `src/app/sites/[site]`: subdomain landing pages
-- `src/middleware.ts`: hostly.co.il `/` → `/dashboard`; old template paths (`/shop`, `/blog`, `/portfolio`, `/home`, `/about`, `/contact`, `/service`; the pages are deleted, the redirects stay for Google) → 301 to `/`; hostly subdomain rewrite; `/admin` requires the admin role
+- `src/app/api/webhook/route.ts` handles only property `BEDS24_PROPERTY_ID` (306559); bookings of other properties are ignored. The owner phone comes from `OWNER_WHATSAPP_NUMBER`
+- `next.config.ts`: 301 redirects from old template paths (`/shop`, `/blog`, `/portfolio`, `/home`, `/about`, `/contact`, `/service`) to `/`. There is no middleware/proxy
+- `public/sw.js`: a retired service worker that unregisters itself (an old PWA registered one for every visitor). Delete it a few months after Dec 2026
 - `src/lib/`: service clients: `pricing/directQuote` (all price calculation), `cardcom`, `invoice4u`, `beds24/tokenManager` (auto token refresh, use `fetchWithTokenRefresh`), `whatsapp` (provider factory: whapi/mock), `reviews`, `bookings`, `payment-audit`
 
 ## Booking / payment flow
