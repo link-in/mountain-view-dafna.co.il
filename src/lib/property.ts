@@ -1,0 +1,63 @@
+/**
+ * The facts about the unit, in one place. The homepage text, /prices, llms.txt, the
+ * structured data and the Google Hotels feed all read from here, so search engines
+ * and AI assistants never get two different answers. Only write what is true today:
+ * assistants repeat these facts to guests.
+ */
+export const SITE_URL = 'https://mountain-view-dafna.co.il'
+
+export const property = {
+  name: 'נוף הרים בדפנה',
+  nameEn: 'Mountain View Dafna',
+  description:
+    'נוף הרים בדפנה היא יחידת אירוח פרטית בקיבוץ דפנה שבגליל העליון, לעד 5 אורחים. יש בה 2 חדרי שינה, 2 חדרי רחצה, סלון עם ספה נפתחת, מטבח מאובזר ומרפסת גדולה עם נוף לחרמון. מתאימה למשפחות ולזוגות, קרוב לתל דן, לנחל שניר ולקייקים של כפר בלום.',
+  descriptionEn:
+    'Mountain View Dafna is a private vacation rental in Kibbutz Dafna, Upper Galilee, northern Israel, for up to 5 guests. It has 2 bedrooms, 2 bathrooms, a living room with a sofa bed, a fully equipped kitchen and a large balcony facing Mount Hermon. It suits families and couples and is close to Tel Dan, the Snir (Hasbani) stream and the Kfar Blum kayaks.',
+  phone: '052-8676516',
+  phoneIntl: '+972-52-867-6516',
+  whatsappUrl: 'https://wa.me/972528676516',
+  maxGuests: 5,
+  bedrooms: 2,
+  bathrooms: 2,
+  // Centre of the kibbutz, not the exact door.
+  latitude: 33.2306,
+  longitude: 35.6389,
+  postalCode: '12245',
+  airbnbUrl: 'https://www.airbnb.com/rooms/1491057188555346537',
+  amenities: [
+    { he: 'נוף להרים ולחרמון', en: 'Mountain view' },
+    { he: 'מרפסת פרטית', en: 'Private balcony' },
+    { he: 'מטבח מאובזר', en: 'Fully equipped kitchen' },
+    { he: 'מיזוג אוויר', en: 'Air conditioning' },
+    { he: 'WiFi חינם', en: 'Free WiFi' },
+    { he: 'חניה חינם', en: 'Free parking' },
+    { he: 'טלוויזיה 58 אינץ׳', en: '58-inch TV' },
+    { he: 'מכונת אספרסו', en: 'Espresso machine' },
+    { he: 'גריל גז ופינת אוכל בחוץ', en: 'Gas grill and outdoor dining area' },
+    { he: 'צעצועים, משחקי קופסה וכיסא אוכל לתינוק', en: 'Toys, board games and a high chair' },
+    { he: 'כניסה נפרדת', en: 'Private entrance' },
+    { he: 'מיטת תינוק לפי בקשה', en: 'Crib on request' },
+  ],
+  // Hours and house rules as published on the Airbnb listing (read 24.12.2026). Change them in both places.
+  checkInFrom: '14:00',
+  checkInUntil: '00:00',
+  checkOutBy: '12:00',
+  petsAllowed: false,
+  houseRules: [
+    { he: "צ'ק-אין עצמי בין 14:00 לחצות", en: 'Self check-in between 14:00 and midnight' },
+    { he: "צ'ק-אאוט עד 12:00", en: 'Check-out by 12:00' },
+    { he: 'עד 5 אורחים ללינה', en: 'Up to 5 overnight guests' },
+    { he: 'אסור להביא חיות מחמד', en: 'No pets' },
+    { he: 'העישון מותר בחוץ בלבד, כולל סיגריות אלקטרוניות', en: 'Smoking outdoors only, including e-cigarettes' },
+    { he: 'שומרים על השקט בין 23:00 ל-8:00', en: 'Quiet hours from 23:00 to 8:00' },
+    { he: 'בלי מסיבות או אירועים', en: 'No parties or events' },
+    { he: 'בלי צילומים מסחריים', en: 'No commercial photography' },
+    { he: "נועלים את הבית בצ'ק-אאוט", en: 'Lock up at check-out' },
+  ],
+  // Applies to direct bookings, the same terms as on Booking.com (owner decision 24.12.2026).
+  cancellationPolicy: [
+    { he: 'ביטול חינם עד 5 ימים לפני ההגעה, עם החזר מלא', en: 'Free cancellation with a full refund up to 5 days before arrival' },
+    { he: 'בביטול במהלך 5 הימים שלפני ההגעה, או באי-הגעה, אין החזר', en: 'No refund when cancelling within 5 days of arrival, or for a no-show' },
+  ],
+  photos: ['/photos/IMG_2253.JPG', '/photos/IMG_2254.JPG', '/photos/IMG_2269.JPG', '/photos/IMG_2277.JPG', '/photos/IMG_2287.JPG'],
+} as const

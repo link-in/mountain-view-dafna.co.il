@@ -39,3 +39,13 @@ LowProfile v11, ‏`src/lib/cardcom/client.ts`.
 - `/api/hotel-feed`: מחירים יומיים בשביל Google Hotels (קישורי הזמנה חינמיים). המחיר זהה למחיר באתר.
 - `/api/ical`: לוח שנה משולב של Airbnb ו-Booking.
 - `sitemap.ts`, ‏`robots.ts` ו-structured data (`HotelStructuredDataServer`) בדף הבית.
+
+## בוטים ועוזרי AI (Muse, ‏ChatGPT, ‏Gemini)
+רוב הבוטים לא מריצים JavaScript ולא שולחים POST, ולכן יש להם דרך קריאה משלהם:
+- `/prices`: מחירים וזמינות לחצי שנה. מחיר לתאריכים: `/prices?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0`.
+- `GET /api/public/calculate-price?checkIn=…&checkOut=…&numAdult=2&numChild=0`: אותו מחיר כ-JSON.
+- `/?checkin=…&checkout=…&adults=…&children=…`: פותח את לוח ההזמנות עם התאריכים והאורחים.
+- `/llms.txt`: תקציר טקסט בעברית ובאנגלית.
+- עובדות על היחידה משנים רק ב-`src/lib/property.ts`.
+
+הבוטים של Meta: ‏`meta-webindexer` (ציטוטים בתשובות של Meta AI) ו-`meta-externalfetcher` (פתיחת קישור לבקשת משתמש). לא לחסום אותם ב-`robots.ts` או ב-Firewall של Vercel.

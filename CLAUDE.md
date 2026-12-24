@@ -29,6 +29,8 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 ## Layout
 - `src/app/page.tsx`: homepage, built from `src/components/home/*`
 - `src/app/api/public/*`: public API (`availability`, `calculate-price`, `payment/init`, `payment/verify`)
+- `src/app/prices`, `src/app/llms.txt`: read-only prices and availability for guests, crawlers and AI assistants, rendered on the server. They use `src/lib/pricing/publicRates.ts` (Beds24 calendar cached for 10 min, so bots can't use up the Beds24 quota). Never charge from it: charging uses the live `quoteStay()`
+- `src/lib/property.ts`: the facts about the unit (rooms, amenities, phone). Structured data, `/prices`, `llms.txt` and `hotel-feed` all read from it
 - `src/app/api/cardcom/webhook/route.ts`: **the real payment webhook** (see flow below)
 - `src/app/api/webhook/route.ts`: Beds24 webhook (bookings from other channels) → WhatsApp to the guest and the owner. The payload may or may not have a `booking` wrapper
 - `src/app/api/webhook/route.ts` handles only property `BEDS24_PROPERTY_ID` (306559); bookings of other properties are ignored. The owner phone comes from `OWNER_WHATSAPP_NUMBER`
@@ -49,7 +51,7 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 - Extra guests are charged per night beyond `priceFor.upToPersonValue`: `extraPerson` for each adult and `extraChild` for each child. Adults fill the included slots first
 - Minimum stay is the strictest `minStay` of any night in the stay. Always request `includeMinStay=1` from Beds24, or it omits the field
 - Errors: 400 invalid input, 409 unavailable or no price, 422 `min_stay`, 502 Beds24 unreachable. Stays are capped at 60 nights
-- `availability` and `hotel-feed` (Google Hotels) still parse Beds24 prices on their own. A pricing change must be applied to `quoteStay`, `availability` and `hotel-feed` together
+- `computeQuote()` holds the calculation, shared by `quoteStay` (live) and `publicRates` (cached). `availability` still parses Beds24 prices on its own, and `hotel-feed` prints the nightly price. A pricing change must be applied to `computeQuote`, `availability` and `hotel-feed` together
 - Dates are `YYYY-MM-DD` and computed in UTC (`addDays`, `dateRange` in `directQuote.ts`)
 
 Test switches (env):

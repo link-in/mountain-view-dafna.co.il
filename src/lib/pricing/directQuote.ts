@@ -181,10 +181,25 @@ export type QuoteResult =
   | { ok: true; quote: Quote }
   | { ok: false; status: number; code: 'invalid' | 'min_stay' | 'unavailable' | 'no_price' | 'beds24'; error: string; minStay?: number }
 
-const fail = (status: number, code: Extract<QuoteResult, { ok: false }>['code'], error: string, minStay?: number): QuoteResult =>
+const fail = (status: number, code: Extract<QuoteResult, { ok: false }>['code'], error: string, minStay?: number): Extract<QuoteResult, { ok: false }> =>
   ({ ok: false, status, code, error, ...(minStay ? { minStay } : {}) })
 
-export async function quoteStay(input: { checkIn: unknown; checkOut: unknown; numAdult?: unknown; numChild?: unknown }): Promise<QuoteResult> {
+export interface QuoteInput {
+  checkIn: unknown
+  checkOut: unknown
+  numAdult?: unknown
+  numChild?: unknown
+}
+
+/** The live quote. Everything that charges a card must use this one. */
+export async function quoteStay(input: QuoteInput): Promise<QuoteResult> {
+  const parsed = parseInput(input)
+  if ('ok' in parsed) return parsed
+  const [days, rule] = await Promise.all([fetchCalendar(parsed.checkIn, addDays(parsed.checkOut, -1)), getGuestRule()])
+  return computeQuote(days, rule, input)
+}
+
+function parseInput(input: QuoteInput): Extract<QuoteResult, { ok: false }> | { checkIn: string; checkOut: string; numAdult: number; numChild: number; nights: string[] } {
   const { checkIn, checkOut } = input
   if (!isIsoDate(checkIn) || !isIsoDate(checkOut) || checkOut <= checkIn) {
     return fail(400, 'invalid', 'תאריכי ההגעה והעזיבה אינם תקינים')
@@ -199,7 +214,15 @@ export async function quoteStay(input: { checkIn: unknown; checkOut: unknown; nu
   const nights = dateRange(checkIn, lastNight)
   if (nights.length > 60) return fail(400, 'invalid', 'לא ניתן להזמין יותר מ-60 לילות באתר')
 
-  const [days, rule] = await Promise.all([fetchCalendar(checkIn, lastNight), getGuestRule()])
+  return { checkIn, checkOut, numAdult, numChild, nights }
+}
+
+/** The price of a stay from an already loaded calendar and price rule (null = Beds24 could not be read). */
+export function computeQuote(days: CalendarDay[] | null, rule: GuestRule | null, input: QuoteInput): QuoteResult {
+  const parsed = parseInput(input)
+  if ('ok' in parsed) return parsed
+  const { checkIn, checkOut, numAdult, numChild, nights } = parsed
+
   if (!days || !rule) return fail(502, 'beds24', 'לא ניתן לחשב מחיר כרגע. נסו שוב בעוד רגע.')
   if (numAdult + numChild > rule.maxGuests) {
     return fail(400, 'invalid', `הדירה מתאימה לעד ${rule.maxGuests} אורחים`)

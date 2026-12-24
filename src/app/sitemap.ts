@@ -9,6 +9,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: 'https://mountain-view-dafna.co.il/prices',
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
+    {
       url: 'https://mountain-view-dafna.co.il/api/hotel-feed',
       lastModified: new Date(),
       changeFrequency: 'hourly',
