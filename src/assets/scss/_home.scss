@@ -9,22 +9,73 @@
     padding: 320px 0px 250px 0px;
     min-height: 100vh;
     
-    // הבהרה בראש התמונה, כדי ששם הצימר ייקרא גם מעל קטעים כהים בסרטון
+    // הכהיה עדינה, כדי שהטקסט הלבן ייקרא מעל כל קטע בסרטון
     &::after {
         content: '';
         position: absolute;
-        inset: 0 0 auto;
-        height: 150px;
-        z-index: 2;
-        background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(rgba(8, 28, 32, 0.15) 0%, rgba(8, 28, 32, 0.2) 40%, rgba(8, 28, 32, 0.72) 100%);
         pointer-events: none;
+    }
+
+    .hero-content {
+        position: absolute;
+        inset: auto 0 clamp(88px, 13vh, 130px);
+        z-index: 2;
+        padding: 0 20px;
+        text-align: center;
+        color: #fff;
+        font-family: Rubik, sans-serif;
+        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+
+        // במסך צר, מעל הכפתורים הצפים שבצד שמאל
+        @media (max-width: 768px) {
+            bottom: 235px;
+        }
+    }
+
+    .hero-title {
+        margin: 0;
+        color: #fff;
+        font-family: inherit;
+        font-size: clamp(42px, 6vw, 80px);
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .hero-subtitle {
+        margin: 10px 0 26px;
+        color: #fff;
+        font-size: clamp(18px, 1.8vw, 25px);
+        line-height: 1.4;
+    }
+
+    .hero-cta {
+        min-height: 50px;
+        padding: 0 30px;
+        border: none;
+        border-radius: 25px;
+        background: #0b7f75;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover {
+            background: #09665e;
+        }
+
+        &:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 3px;
+        }
     }
 
     .hero-video-toggle {
         position: absolute;
         bottom: 24px;
-        left: 50%;
-        transform: translateX(-50%);
+        right: 24px;
         z-index: 3;
         display: flex;
         align-items: center;

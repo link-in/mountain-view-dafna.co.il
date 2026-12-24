@@ -23,7 +23,8 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 
 ## Commands
 - `npm run dev`: dev server on port 3000
-- `npm run build`: production build (the main correctness check; there are **no tests**)
+- `npm run build`: production build (the main correctness check)
+- `npm test`: unit tests with Node's built-in runner (Node 22.18+, no dependency). So far they cover only the calendar date selection, `src/lib/booking/calendarSelection.ts`
 - `npm run format`: prettier
 
 ## Layout

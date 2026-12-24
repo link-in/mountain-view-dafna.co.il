@@ -5,6 +5,9 @@ import { useSearchParams } from 'next/navigation'
 import { Icon } from '@iconify/react'
 import BookingCalendar from './BookingCalendar'
 
+/** אירוע שפותח את חלון ההזמנות מכל מקום בדף */
+export const OPEN_BOOKING_EVENT = 'open-booking'
+
 const FloatingAvailabilityContent = () => {
   const [isOpen, setIsOpen] = useState(false)
   const searchParams = useSearchParams()
@@ -69,6 +72,12 @@ const FloatingAvailabilityContent = () => {
       setIsOpen(true)
     }
   }, [searchParams])
+
+  useEffect(() => {
+    const open = () => setIsOpen(true)
+    window.addEventListener(OPEN_BOOKING_EVENT, open)
+    return () => window.removeEventListener(OPEN_BOOKING_EVENT, open)
+  }, [])
 
   return (
     <>

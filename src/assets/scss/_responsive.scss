@@ -143,14 +143,6 @@
     .navbar-sticky .logo {
         color: $dark !important;
     }
-    // הסתרת כותרת משנה במובייל
-    .main-subtitle {
-        display: none !important;
-    }
-    // הקטנת גודל פונט של H1 במובייל
-    .main-title {
-        font-size: 24px !important;
-    }
     // הסתרת תפריט במובייל (זמני) והצגת לוגו
     #topnav {
         .navbar-toggle,

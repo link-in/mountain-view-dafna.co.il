@@ -1,6 +1,7 @@
 'use client'
 
 import { getImageProps } from 'next/image'
+import { OPEN_BOOKING_EVENT } from './FloatingAvailability'
 import { useEffect, useRef, useState } from 'react'
 
 // לולאה קצרה בלי קול מתוך סרטון הצילום. התמונה היא הפריים הראשון של הלולאה,
@@ -97,6 +98,18 @@ const Hero = () => {
           style={{ ...layerStyle, opacity: hasStarted ? 1 : 0, transition: 'opacity 0.6s ease' }}
         />
       )}
+
+      <div className="hero-content">
+        <h1 className="hero-title">נוף הרים בדפנה</h1>
+        <p className="hero-subtitle">בין פלגי הדן אל מול נופי חרמון</p>
+        <button
+          type="button"
+          className="hero-cta"
+          onClick={() => window.dispatchEvent(new Event(OPEN_BOOKING_EVENT))}
+        >
+          בדיקת זמינות ומחירים
+        </button>
+      </div>
 
       {hasStarted && (
         <button
