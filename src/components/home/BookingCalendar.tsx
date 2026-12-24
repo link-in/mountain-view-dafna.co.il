@@ -51,7 +51,8 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
   const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()))
   const [checkInDate, setCheckInDate] = useState<Date | null>(null)
   const [checkOutDate, setCheckOutDate] = useState<Date | null>(null)
-  const [availability, setAvailability] = useState<AvailabilityData[]>([])
+  // Every night loaded so far, by date. Months add up, so a stay can start in one month and end in the next.
+  const [availabilityMap, setAvailabilityMap] = useState<Record<string, AvailabilityData>>({})
   const [loading, setLoading] = useState(true)
   const [showBookingForm, setShowBookingForm] = useState(false)
   
@@ -136,15 +137,6 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
   const today = normalizeDate(new Date())
   const todayKey = toKey(today)
 
-  // Build availability map
-  const availabilityMap = useMemo(() => {
-    const map: Record<string, AvailabilityData> = {}
-    availability.forEach((item) => {
-      map[item.date] = item
-    })
-    return map
-  }, [availability])
-
   // Fetch availability for current month and next 2 months
   useEffect(() => {
     const fetchAvailability = async () => {
@@ -162,7 +154,11 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
         }
         
         const data = await response.json()
-        setAvailability(data.dates || [])
+        const loaded: AvailabilityData[] = data.dates || []
+        setAvailabilityMap((previous) => ({
+          ...previous,
+          ...Object.fromEntries(loaded.map((night) => [night.date, night])),
+        }))
       } catch (error) {
         console.error('Error fetching availability:', error)
       } finally {
