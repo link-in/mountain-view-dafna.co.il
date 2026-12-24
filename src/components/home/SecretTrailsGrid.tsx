@@ -3,6 +3,7 @@
 import { Icon } from '@iconify/react'
 import Image from 'next/image'
 import { Container } from 'react-bootstrap'
+import MdiIcon from './MdiIcon'
 
 interface Trail {
   id: number
@@ -53,7 +54,10 @@ const SecretTrailsGrid = () => {
       <Container>
         <div className="section-head">
           <div>
-            <h2 className="section-title">טיולים OFF-GRID בגליל העליון</h2>
+            <h2 className="section-title with-icon">
+              <MdiIcon name="compass" size={32} />
+              טיולים OFF-GRID בגליל העליון
+            </h2>
             <p className="section-lead">
               מסלולים נסתרים וייחודיים שרוב המטיילים לא מכירים. מקומות שקטים ומיוחדים במיוחד למי שמחפש את האמיתי.
             </p>

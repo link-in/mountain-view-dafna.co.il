@@ -1,4 +1,5 @@
 import { Container } from 'react-bootstrap'
+import MdiIcon from './MdiIcon'
 import { property } from '@/lib/property'
 
 const Contact = () => (
@@ -8,18 +9,27 @@ const Contact = () => (
       <p className="section-lead">שאלות לפני שמזמינים? אנחנו זמינים בטלפון, בוואטסאפ ובמייל.</p>
       <ul className="contact-links">
         <li>
-          <a href={`tel:${property.phoneIntl}`} dir="ltr">
-            {property.phone}
+          <a href={`tel:${property.phoneIntl}`} >
+            <span className="icon-tile">
+              <MdiIcon name="phone" />
+            </span>
+            <span dir="ltr">{property.phone}</span>
           </a>
         </li>
         <li>
           <a href={property.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            <span className="icon-tile">
+              <MdiIcon name="whatsapp" />
+            </span>
             וואטסאפ
           </a>
         </li>
         <li>
-          <a href="mailto:zurbracha@gmail.com" dir="ltr">
-            zurbracha@gmail.com
+          <a href="mailto:zurbracha@gmail.com" >
+            <span className="icon-tile">
+              <MdiIcon name="email" />
+            </span>
+            <span dir="ltr">zurbracha@gmail.com</span>
           </a>
         </li>
       </ul>
