@@ -2,6 +2,7 @@
 
 import { Icon } from '@iconify/react'
 import Image from 'next/image'
+import { Container } from 'react-bootstrap'
 
 interface Trail {
   id: number
@@ -48,39 +49,15 @@ const secretTrails: Trail[] = [
 
 const SecretTrailsGrid = () => {
   return (
-    <section
-      style={{
-        background: '#f8f9fa',
-        padding: '80px 0',
-        direction: 'rtl',
-      }}
-    >
-      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 20px' }}>
-        {/* Header with Icon */}
-        <div style={{ textAlign: 'center', marginBottom: '60px' }}>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginBottom: '20px' }}>
-            <Icon 
-              icon="mdi:compass" 
-              style={{ 
-                fontSize: '48px', 
-                color: '#0d9488'
-              }} 
-            />
-            <h2 
-              style={{ 
-                fontSize: '42px', 
-                fontWeight: 'bold', 
-                color: '#0d9488',
-                margin: 0,
-                fontFamily: 'Rubik, sans-serif',
-              }}
-            >
-              טיולים OFF-GRID בגליל העליון
-            </h2>
+    <section className="home-section bg-light">
+      <Container>
+        <div className="section-head">
+          <div>
+            <h2 className="section-title">טיולים OFF-GRID בגליל העליון</h2>
+            <p className="section-lead">
+              מסלולים נסתרים וייחודיים שרוב המטיילים לא מכירים. מקומות שקטים ומיוחדים במיוחד למי שמחפש את האמיתי.
+            </p>
           </div>
-          <p style={{ fontSize: '18px', color: '#666', maxWidth: '700px', margin: '0 auto', lineHeight: '1.6' }}>
-            מסלולים נסתרים וייחודיים שרוב המטיילים לא מכירים. מקומות שקטים ומיוחדים במיוחד למי שמחפש את האמיתי.
-          </p>
         </div>
 
         {/* Grid of Cards */}
@@ -89,8 +66,6 @@ const SecretTrailsGrid = () => {
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
             gap: '24px',
-            maxWidth: '1400px',
-            margin: '0 auto',
           }}
         >
           {secretTrails.map((trail) => (
@@ -209,7 +184,7 @@ const SecretTrailsGrid = () => {
             </div>
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   )
 }

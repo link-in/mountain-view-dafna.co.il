@@ -45,6 +45,62 @@
   font-weight: 400;
 }
 
+.guests {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+  padding: 10px 20px 0;
+}
+
+.guest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 14px 3px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.guestLabel {
+  font-weight: 600;
+}
+
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.stepper output {
+  min-width: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.stepper button:disabled {
+  color: #b3bac3;
+}
+
+.guestsHint {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
 .status {
   display: flex;
   align-items: center;
@@ -240,6 +296,7 @@
 .day:focus-visible,
 .nav:focus-visible,
 .textButton:focus-visible,
+.stepper button:focus-visible,
 .continue:focus-visible {
   outline: 3px solid #f5a524;
   outline-offset: 1px;
@@ -301,8 +358,18 @@
 }
 
 @media (max-width: 400px) {
-  .dates {
+  .dates,
+  .guests {
     padding-inline: 14px;
+  }
+
+  .guest {
+    padding-right: 10px;
+    padding-left: 0;
+  }
+
+  .stepper button {
+    width: 36px;
   }
 
   .status,

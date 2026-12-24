@@ -24,6 +24,9 @@ export const property = {
   longitude: 35.6389,
   postalCode: '12245',
   airbnbUrl: 'https://www.airbnb.com/rooms/1491057188555346537',
+  // As shown on the Airbnb listing (read 24.12.2026). It changes with new reviews, so check it now and then.
+  airbnbRating: '4.89',
+  wazeUrl: 'https://waze.com/ul?q=%D7%A7%D7%99%D7%91%D7%95%D7%A5%20%D7%93%D7%A4%D7%A0%D7%94&navigate=yes',
   amenities: [
     { he: 'נוף להרים ולחרמון', en: 'Mountain view' },
     { he: 'מרפסת פרטית', en: 'Private balcony' },

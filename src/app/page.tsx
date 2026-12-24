@@ -9,8 +9,8 @@ import Features from '@/components/home/Features'
 import FloatingAvailability from '@/components/home/FloatingAvailability'
 import Hero from '@/components/home/Hero'
 import Gallery from '@/components/home/Gallery'
-import WhatsAppButton from '@/components/home/WhatsAppButton'
-import WazeButton from '@/components/home/WazeButton'
+import QuickActions from '@/components/home/QuickActions'
+import Location from '@/components/home/Location'
 import HotelStructuredDataServer from '@/components/home/HotelStructuredDataServer'
 import HouseRules from '@/components/home/HouseRules'
 import PriceSummary from '@/components/home/PriceSummary'
@@ -38,14 +38,14 @@ const Page = () => {
       <ReviewsCarousel />
       <PriceSummary />
       <HouseRules />
+      <Location />
       <Attractions />
       <Restaurants />
       <SecretTrails />
       <Contact />
       <Footer />
       <FloatingAvailability />
-      <WazeButton />
-      <WhatsAppButton />
+      <QuickActions />
     </>
   )
 }

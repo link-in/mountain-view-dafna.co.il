@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Icon } from '@iconify/react'
 import BookingCalendar from './BookingCalendar'
 import styles from './FloatingAvailability.module.css'
 
@@ -27,12 +26,11 @@ const FloatingAvailabilityContent = () => {
   }, [])
 
   const closeButton = useRef<HTMLButtonElement>(null)
-  const openButton = useRef<HTMLButtonElement>(null)
 
   // While the window is open: Escape closes it, and the page behind it does not scroll.
   useEffect(() => {
     if (!isOpen) return
-    const opener = openButton.current
+    const opener = document.activeElement as HTMLElement | null
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsOpen(false)
     }
@@ -49,10 +47,6 @@ const FloatingAvailabilityContent = () => {
 
   return (
     <>
-      <button ref={openButton} type="button" onClick={() => setIsOpen(true)} className={styles.open} aria-label="פתח חלון הזמנות">
-        <Icon icon="mdi:calendar-check" style={{ fontSize: '28px' }} />
-      </button>
-
       {isOpen && (
         <div className={styles.overlay} onClick={(event) => event.target === event.currentTarget && setIsOpen(false)}>
           <div className={styles.window} role="dialog" aria-modal="true" aria-labelledby="booking-window-title">
