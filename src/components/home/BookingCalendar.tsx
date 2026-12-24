@@ -201,12 +201,15 @@ export default function BookingCalendar() {
     if (!checkInDate || !checkOutDate) {
       setCalculatedPrice(null)
       setPriceBreakdown(null)
+      setCalculatingPrice(false)
       return
     }
     setPriceError(null)
+    setCalculatingPrice(true)
 
+    // Several quick taps on the guest buttons send one request, and a late answer never replaces a newer one.
+    let outdated = false
     const calculatePrice = async () => {
-      setCalculatingPrice(true)
       try {
         const response = await fetch('/api/public/calculate-price', {
           method: 'POST',
@@ -222,6 +225,7 @@ export default function BookingCalendar() {
         })
 
         const data = await response.json().catch(() => ({}))
+        if (outdated) return
         if (!response.ok) {
           throw new Error(data?.error || 'לא ניתן לחשב מחיר כרגע. נסו שוב בעוד רגע.')
         }
@@ -229,17 +233,22 @@ export default function BookingCalendar() {
         setCalculatedPrice(data.price)
         setPriceBreakdown(data.breakdown)
       } catch (error) {
+        if (outdated) return
         console.error('Error calculating price:', error)
         // No fallback price: the server is the only source of the amount that will be charged.
         setCalculatedPrice(null)
         setPriceBreakdown(null)
         setPriceError(error instanceof Error ? error.message : 'לא ניתן לחשב מחיר כרגע')
       } finally {
-        setCalculatingPrice(false)
+        if (!outdated) setCalculatingPrice(false)
       }
     }
 
-    calculatePrice()
+    const timer = setTimeout(calculatePrice, 400)
+    return () => {
+      outdated = true
+      clearTimeout(timer)
+    }
   }, [checkInDate, checkOutDate, numAdult, numChild])
 
   const handleBookNow = () => {
@@ -455,6 +464,9 @@ export default function BookingCalendar() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
               <strong>לילות:</strong> {nights}
             </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+              <strong>אורחים:</strong> {guestsLabel(numAdult, numChild)}
+            </div>
             <div style={{
               gridColumn: '1 / -1',
               fontSize: '1.5rem',
@@ -570,56 +582,13 @@ export default function BookingCalendar() {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '20px' }}>
-            <div style={{ marginBottom: '20px' }}>
-              <label style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>מבוגרים *</label>
-              <select
-                value={numAdult}
-                onChange={(e) => setNumAdult(Number(e.target.value))}
-                style={{
-                  width: '100%',
-                  padding: '14px 16px',
-                  border: '2px solid #e0e0e0',
-                  borderRadius: '10px',
-                  fontSize: '1rem',
-                  background: '#fafafa',
-                  transition: 'all 0.3s'
-                }}
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map(num => (
-                  <option key={num} value={num}>{num} מבוגרים</option>
-                ))}
-              </select>
-            </div>
-            <div style={{ marginBottom: '20px' }}>
-              <label style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>ילדים</label>
-              <select
-                value={numChild}
-                onChange={(e) => setNumChild(Number(e.target.value))}
-                style={{
-                  width: '100%',
-                  padding: '14px 16px',
-                  border: '2px solid #e0e0e0',
-                  borderRadius: '10px',
-                  fontSize: '1rem',
-                  background: '#fafafa',
-                  transition: 'all 0.3s'
-                }}
-              >
-                {[0, 1, 2, 3, 4, 5, 6].map(num => (
-                  <option key={num} value={num}>{num === 0 ? 'ללא ילדים' : `${num} ילדים`}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
           <div style={{ marginBottom: '20px' }}>
             <label style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>הערות (אופציונלי)</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              placeholder="בקשות מיוחדות, שעת הגעה משוערת, וכו'"
+              placeholder="מגיעים עם תינוק? בקשות מיוחדות, שעת הגעה משוערת"
               style={{
                 width: '100%',
                 padding: '14px 16px',
@@ -756,6 +725,23 @@ export default function BookingCalendar() {
             <span className={`${styles.dateValue} ${date ? '' : styles.dateEmpty}`}>{date ? shortDate.format(date) : 'טרם נבחר'}</span>
           </div>
         ))}
+      </div>
+
+      <div className={styles.guests}>
+        {([
+          ['מבוגרים', numAdult, setNumAdult, 1],
+          ['ילדים', numChild, setNumChild, 0],
+        ] as const).map(([label, count, setCount, min]) => (
+          <div key={label} className={styles.guest} role="group" aria-label={label}>
+            <span className={styles.guestLabel}>{label}</span>
+            <span className={styles.stepper}>
+              <button type="button" aria-label={`פחות ${label}`} disabled={count <= min} onClick={() => setCount(count - 1)}>−</button>
+              <output aria-live="polite">{count}</output>
+              <button type="button" aria-label={`יותר ${label}`} disabled={numAdult + numChild >= property.maxGuests} onClick={() => setCount(count + 1)}>+</button>
+            </span>
+          </div>
+        ))}
+        <p className={styles.guestsHint}>תינוק עד גיל שנתיים מתארח ללא תשלום, ולא צריך לספור אותו כאן. עד {property.maxGuests} אורחים ביחידה.</p>
       </div>
 
       <div className={styles.status}>

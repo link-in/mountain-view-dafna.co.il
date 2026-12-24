@@ -63,7 +63,6 @@
   background: #eef2f2;
 }
 
-.open:focus-visible,
 .close:focus-visible {
   outline: 3px solid #f5a524;
   outline-offset: 1px;
@@ -77,13 +76,6 @@
 }
 
 @media (max-width: 768px) {
-  .open {
-    bottom: 20px;
-    left: 20px;
-    width: 56px;
-    height: 56px;
-  }
-
   .overlay {
     padding: 0;
   }
