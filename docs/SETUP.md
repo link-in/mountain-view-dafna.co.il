@@ -32,7 +32,7 @@ npm run build                # הבדיקה העיקרית לפני merge (אי�
 | בלי קבלה | `INVOICE4U_SKIP=true` | מדלג על Invoice4U |
 | בלי וואטסאפ | `WHATSAPP_PROVIDER=mock` | ההודעות נרשמות רק בלוג |
 
-נקודות בדיקה נוספות (מוגנות בטוקן הבדיקה): `/api/test/whatsapp`, `/api/test/invoice4u`.
+נקודת בדיקה נוספת (מוגנת בטוקן הבדיקה): `/api/test/invoice4u`.
 
 ## מעקב אחרי תשלומים
 כל שלב בזרימת התשלום נרשם בטבלה `payment_audit_logs` ב-Supabase:
