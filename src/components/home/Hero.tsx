@@ -1,12 +1,11 @@
 'use client'
 
-import { Col, Container, Row } from 'react-bootstrap'
-import { ReactTyped } from 'react-typed'
+import Image from 'next/image'
+import { Container } from 'react-bootstrap'
 import { useState, useEffect } from 'react'
 
 // רשימת תמונות הרקע לסליידר
-// משתמשים בנתיבים יחסיים מהתיקייה public
-// הערה: יש להעתיק את התמונות לתיקייה public/photos
+// הקבצים נמצאים ב-public/photos, ו-next/image מגיש לכל מסך גרסה בגודל מתאים
 const backgroundImages = [
   '/photos/IMG_2254.JPG',
   '/photos/IMG_2277.JPG',
@@ -16,6 +15,27 @@ const backgroundImages = [
 
 const Hero = () => {
   const [currentSlide, setCurrentSlide] = useState(0)
+
+  // רק התמונה הראשונה נטענת מיד. השאר נטענות אחרי שהדף סיים להיטען,
+  // כדי שלא יתחרו בה על רוחב הפס
+  const [loadAllSlides, setLoadAllSlides] = useState(false)
+
+  // מחליפים תמונה על המסך רק אחרי שהיא נטענה, כדי שלא יופיע רקע ריק בחיבור איטי
+  const [loadedSlides, setLoadedSlides] = useState<number[]>([0])
+  const [visibleSlide, setVisibleSlide] = useState(0)
+  if (visibleSlide !== currentSlide && loadedSlides.includes(currentSlide)) {
+    setVisibleSlide(currentSlide)
+  }
+
+  useEffect(() => {
+    const onLoad = () => setLoadAllSlides(true)
+    if (document.readyState === 'complete') {
+      onLoad()
+      return
+    }
+    window.addEventListener('load', onLoad)
+    return () => window.removeEventListener('load', onLoad)
+  }, [])
 
   // החלפה אוטומטית כל 5 שניות
   useEffect(() => {
@@ -46,21 +66,32 @@ const Hero = () => {
           {backgroundImages.map((image, index) => (
             <div
               key={index}
-              className={`slider-background ${index === currentSlide ? 'active' : ''}`}
+              className={`slider-background ${index === visibleSlide ? 'active' : ''}`}
               style={{
-                backgroundImage: `url(${image})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center center',
                 position: 'absolute',
                 top: 0,
                 left: 0,
                 width: '100%',
                 height: '100%',
-                opacity: index === currentSlide ? 1 : 0,
+                opacity: index === visibleSlide ? 1 : 0,
                 transition: 'opacity 1s ease-in-out',
                 zIndex: 1,
               }}
-            />
+            >
+              {(index === 0 || index === currentSlide || loadAllSlides) && (
+                <Image
+                  src={image}
+                  alt={index === 0 ? 'הנוף מהצימר נוף הרים בדפנה' : ''}
+                  fill
+                  // התמונות רוחביות וממלאות מסך גבוה בנייד, ולכן הרוחב נגזר גם מגובה המסך
+                  sizes="(max-width: 768px) 100vh, max(100vw, 150vh)"
+                  preload={index === 0}
+                  fetchPriority={index === 0 ? 'high' : 'low'}
+                  onLoad={() => setLoadedSlides((prev) => (prev.includes(index) ? prev : [...prev, index]))}
+                  style={{ objectFit: 'cover' }}
+                />
+              )}
+            </div>
           ))}
         </div>
         
