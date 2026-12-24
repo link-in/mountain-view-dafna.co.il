@@ -7,6 +7,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { UNNAMED_AIRBNB_GUEST } from '@/lib/reviews/mapReviews'
 
+// Reviews the owner chose not to show on the site (external_id)
+const HIDDEN_REVIEWS = ['airbnb_1786820401382628004']
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 
@@ -65,6 +68,7 @@ export async function GET(request: NextRequest) {
       .from('reviews')
       .select('*')
       .eq('is_active', true)
+      .not('external_id', 'in', `(${HIDDEN_REVIEWS.join(',')})`)
       .order('review_date', { ascending: false })
       .limit(limit)
 
