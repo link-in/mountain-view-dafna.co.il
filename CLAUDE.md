@@ -52,7 +52,7 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 - `src/lib/pricing/directQuote.ts` is the single source: `quoteStay()` reads the Beds24 calendar (price, availability, `minStay`) and the room's price rule (cached for 10 min)
 - Extra guests are charged per night beyond `priceFor.upToPersonValue`: `extraPerson` for each adult and `extraChild` for each child. Adults fill the included slots first
 - Minimum stay is the strictest `minStay` of any night in the stay. Always request `includeMinStay=1` from Beds24, or it omits the field
-- Errors: 400 invalid input, 409 unavailable or no price, 422 `min_stay`, 502 Beds24 unreachable. Stays are capped at 60 nights
+- Errors (the GET of `calculate-price`, for bots, answers 409 and 422 cases with 200 and `available: false`): 400 invalid input, 409 unavailable or no price, 422 `min_stay`, 502 Beds24 unreachable. Stays are capped at 60 nights
 - `computeQuote()` holds the calculation, shared by `quoteStay` (live) and `publicRates` (cached). `availability` still parses Beds24 prices on its own, and `hotel-feed` prints the nightly price. A pricing change must be applied to `computeQuote`, `availability` and `hotel-feed` together
 - Dates are `YYYY-MM-DD` and computed in UTC (`addDays`, `dateRange` in `directQuote.ts`)
 

@@ -19,6 +19,12 @@ export const property = {
   maxGuests: 5,
   bedrooms: 2,
   bathrooms: 2,
+  // As in the gallery captions the owner approved. The schema.org name goes to the structured data.
+  beds: [
+    { he: 'חדר ההורים: מיטה זוגית', en: 'Main bedroom: one double bed', type: 'Double', count: 1 },
+    { he: 'החדר הנוסף: שתי מיטות יחיד, ואפשר להוסיף מזרן', en: 'Second bedroom: two single beds, with room for an extra mattress', type: 'Single', count: 2 },
+    { he: 'סלון: ספה שנפתחת למיטה', en: 'Living room: a sofa that opens into a bed', type: 'SofaBed', count: 1 },
+  ],
   // Centre of the kibbutz, not the exact door.
   latitude: 33.2306,
   longitude: 35.6389,
@@ -40,6 +46,15 @@ export const property = {
     { he: 'צעצועים, משחקי קופסה וכיסא אוכל לתינוק', en: 'Toys, board games and a high chair' },
     { he: 'כניסה נפרדת', en: 'Private entrance' },
     { he: 'מיטת תינוק לפי בקשה', en: 'Crib on request' },
+  ],
+  // Driving times from the unit, as on the homepage.
+  nearby: [
+    { he: 'שמורת טבע תל דן', en: 'Tel Dan Nature Reserve', minutes: 3 },
+    { he: 'נחל שניר (חצבאני)', en: 'Snir (Hasbani) Stream', minutes: 5 },
+    { he: 'מסעדות הגושרים', en: 'HaGoshrim restaurants', minutes: 5 },
+    { he: 'קייקי כפר בלום', en: 'Kfar Blum kayaks', minutes: 10 },
+    { he: 'מבצר נמרוד', en: 'Nimrod Fortress', minutes: 15 },
+    { he: 'אגמון החולה', en: 'Agamon Hula', minutes: 20 },
   ],
   // Hours and house rules as published on the Airbnb listing (read 24.12.2026). Change them in both places.
   checkInFrom: '14:00',
@@ -70,5 +85,7 @@ export const property = {
     '/photos/unit/extra-room.jpg',
     '/photos/unit/porch-seating.jpg',
     '/photos/unit/view-palms.jpg',
+    '/photos/unit/bathroom-sink.jpg',
+    '/photos/unit/living-table-porch.jpg',
   ],
 } as const

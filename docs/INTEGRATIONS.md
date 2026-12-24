@@ -46,12 +46,14 @@ LowProfile v11, ‏`src/lib/cardcom/client.ts`.
 - `/api/ical`: לוח שנה משולב של Airbnb ו-Booking.
 - `sitemap.ts`, ‏`robots.ts` ו-structured data (`HotelStructuredDataServer`) בדף הבית.
 
-## בוטים ועוזרי AI (Muse, ‏ChatGPT, ‏Gemini)
+## בוטים ועוזרי AI (Muse, ‏ChatGPT, ‏Gemini, ‏Claude, ‏Perplexity, ‏Copilot)
 רוב הבוטים לא מריצים JavaScript ולא שולחים POST, ולכן יש להם דרך קריאה משלהם:
 - `/prices`: מחירים וזמינות לחצי שנה. מחיר לתאריכים: `/prices?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0`.
-- `GET /api/public/calculate-price?checkIn=…&checkOut=…&numAdult=2&numChild=0`: אותו מחיר כ-JSON.
+- `GET /api/public/calculate-price?checkIn=…&checkOut=…&numAdult=2&numChild=0`: אותו מחיר כ-JSON. תאריך תפוס או קצר מדי מחזיר 200 עם `available: false`, הסיבה ותאריכים פנויים קרובים, כי רוב העוזרים לא קוראים את התוכן של תשובת שגיאה. ב-POST, שמשמש את לוח ההזמנות, קודי השגיאה לא השתנו.
 - `/?checkin=…&checkout=…&adults=…&children=…`: פותח את לוח ההזמנות עם התאריכים והאורחים.
 - `/llms.txt`: תקציר טקסט בעברית ובאנגלית.
-- עובדות על היחידה משנים רק ב-`src/lib/property.ts`.
+- עובדות על היחידה (גם מיטות וזמני נסיעה) משנים רק ב-`src/lib/property.ts`.
+- טופס ההזמנה: לכל שדה יש `label` מקושר ו-`name`, כי סוכן שמפעיל דפדפן מזהה שדות לפיהם.
+- הנתונים המובנים כתובים לפי הדרישות של Google ל-`VacationRental`: לפחות 8 תמונות, מיטות, ושמות מתקנים קבועים באנגלית.
 
 הבוטים של Meta: ‏`meta-webindexer` (ציטוטים בתשובות של Meta AI) ו-`meta-externalfetcher` (פתיחת קישור לבקשת משתמש). לא לחסום אותם ב-`robots.ts` או ב-Firewall של Vercel.

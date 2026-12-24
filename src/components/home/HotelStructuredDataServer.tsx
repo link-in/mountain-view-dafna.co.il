@@ -1,6 +1,23 @@
 import { property, SITE_URL } from '@/lib/property'
 import { getPublicRates, priceRange } from '@/lib/pricing/publicRates'
 
+// Google reads amenities only by these fixed English names (developers.google.com, "VacationRental").
+// The Hebrew list stays on the rental itself, for everyone else.
+const GOOGLE_AMENITIES = [
+  ['ac', true],
+  ['balcony', true],
+  ['childFriendly', true],
+  ['crib', true],
+  ['kitchen', true],
+  ['outdoorGrill', true],
+  ['petsAllowed', property.petsAllowed],
+  ['selfCheckinCheckout', true],
+  ['tv', true],
+  ['wifi', true],
+  ['internetType', 'Free'],
+  ['parkingType', 'Free'],
+] as const
+
 // Server Component: the structured data must be in the initial HTML, because most bots don't run JavaScript.
 export default async function HotelStructuredDataServer() {
   const rates = await getPublicRates()
@@ -26,17 +43,19 @@ export default async function HotelStructuredDataServer() {
       addressCountry: 'IL',
     },
     geo: { '@type': 'GeoCoordinates', latitude: property.latitude, longitude: property.longitude },
-    checkinTime: property.checkInFrom,
-    checkoutTime: property.checkOutBy,
+    checkinTime: `${property.checkInFrom}:00`,
+    checkoutTime: `${property.checkOutBy}:00`,
     petsAllowed: property.petsAllowed,
     sameAs: [property.airbnbUrl],
     amenityFeature: property.amenities.map(({ he }) => ({ '@type': 'LocationFeatureSpecification', name: he, value: true })),
     containsPlace: {
       '@type': 'Accommodation',
       additionalType: 'EntirePlace',
-      occupancy: { '@type': 'QuantitativeValue', maxValue: property.maxGuests },
+      occupancy: { '@type': 'QuantitativeValue', value: property.maxGuests },
       numberOfBedrooms: property.bedrooms,
       numberOfBathroomsTotal: property.bathrooms,
+      bed: property.beds.map(({ type, count }) => ({ '@type': 'BedDetails', numberOfBeds: count, typeOfBed: type })),
+      amenityFeature: GOOGLE_AMENITIES.map(([name, value]) => ({ '@type': 'LocationFeatureSpecification', name, value })),
     },
     ...(range
       ? {

@@ -20,8 +20,16 @@ export async function GET() {
 
 ${property.description}
 
+Guest rating: ${property.airbnbRating} out of 5 on [Airbnb](${property.airbnbUrl})
+
+## Sleeping arrangements
+${property.beds.map((b) => `- ${b.en} (${b.he})`).join('\n')}
+
 ## Amenities
 ${property.amenities.map((a) => `- ${a.en} (${a.he})`).join('\n')}
+
+## Nearby, by car
+${property.nearby.map((p) => `- ${p.en} (${p.he}): ${p.minutes} minutes`).join('\n')}
 
 ## Check-in, check-out and house rules
 ${property.houseRules.map((r) => `- ${r.en} (${r.he})`).join('\n')}
@@ -35,6 +43,7 @@ ${prices}- [Prices and availability for the next six months](${SITE_URL}/prices)
 To get the exact total and availability for specific dates, open either link with your own dates:
 - Web page: ${SITE_URL}/prices?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0
 - JSON: ${SITE_URL}/api/public/calculate-price?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&numAdult=2&numChild=0
+- If the dates are taken or too short, both answer with the reason and the closest free dates
 
 ## Booking
 - Book and pay directly: ${SITE_URL}/?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0
