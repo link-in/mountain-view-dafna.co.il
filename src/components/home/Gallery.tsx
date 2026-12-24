@@ -1,138 +1,65 @@
 'use client'
-import living_room1 from '@/assets/photos/living_room/img_2242.jpg'
-import living_room2 from '@/assets/photos/living_room/img_2244.jpg'
-import living_room3 from '@/assets/photos/living_room/img_2247.jpg'
-import living_room4 from '@/assets/photos/living_room/img_2251.jpg'
-import living_room5 from '@/assets/photos/living_room/img_2278.jpg'
-import living_room6 from '@/assets/photos/living_room/img_2285.jpg'
-import living_room7 from '@/assets/photos/living_room/img_2287.jpg'
-import living_room8 from '@/assets/photos/living_room/img_2312.jpg'
-import living_room9 from '@/assets/photos/living_room/img_2315.jpg'
-import living_room10 from '@/assets/photos/living_room/img_2326.jpg'
-import master_bedroom1 from '@/assets/photos/master_bedroom/img_2260.jpg'
-import master_bedroom2 from '@/assets/photos/master_bedroom/img_2268.jpg'
-import master_bedroom3 from '@/assets/photos/master_bedroom/img_2269.jpg'
-import master_bedroom4 from '@/assets/photos/master_bedroom/img_2336.jpg'
-import porch1 from '@/assets/photos/porch/img_2253.jpg'
-import porch2 from '@/assets/photos/porch/img_2254.jpg'
-import porch3 from '@/assets/photos/porch/img_2255.jpg'
-import porch4 from '@/assets/photos/porch/img_2330.jpg'
-import extra_room1 from '@/assets/photos/extra_room/img_2238.jpg'
-import extra_room2 from '@/assets/photos/extra_room/img_2301.jpg'
 
-import GlightBox from '@/components/GlightBox'
+import 'glightbox/dist/css/glightbox.min.css'
 import Image from 'next/image'
-import { useEffect, useMemo, useState } from 'react'
-import { Col, Container, Row } from 'react-bootstrap'
+import { useState, type MouseEvent } from 'react'
+import { Container } from 'react-bootstrap'
 
-interface GalleryItem {
-  image: any
-  category: string
-  categoryName: string
-}
+import { GALLERY_CATEGORIES, GALLERY_PHOTOS, GALLERY_PREVIEW_COUNT, type GalleryCategory } from './galleryPhotos'
 
 const Gallery = () => {
-  // מערך כל התמונות - ללא ערבוב כדי למנוע hydration mismatch
-  const baseImages: GalleryItem[] = useMemo(() => [
-    { image: living_room1, category: 'living_room', categoryName: 'חלל משותף' },
-    { image: living_room2, category: 'living_room', categoryName: 'חלל משותף' },
-    { image: living_room3, category: 'living_room', categoryName: 'חלל משותף' },
-    { image: living_room4, category: 'living_room', categoryName: 'חלל משותף' },
-    { image: living_room5, category: 'living_room', categoryName: 'חלל משותף' },
-    { image: living_room6, category: 'living_room', categoryName: 'חלל משותף' },
-    { image: living_room7, category: 'living_room', categoryName: 'חלל משותף' },
-    { image: living_room8, category: 'living_room', categoryName: 'חלל משותף' },
-    { image: living_room9, category: 'living_room', categoryName: 'חלל משותף' },
-    { image: living_room10, category: 'living_room', categoryName: 'חלל משותף' },
-    { image: master_bedroom1, category: 'master_bedroom', categoryName: 'יחידת הורים' },
-    { image: master_bedroom2, category: 'master_bedroom', categoryName: 'יחידת הורים' },
-    { image: master_bedroom3, category: 'master_bedroom', categoryName: 'יחידת הורים' },
-    { image: master_bedroom4, category: 'master_bedroom', categoryName: 'יחידת הורים' },
-    { image: porch1, category: 'porch', categoryName: 'המרפסת שלנו' },
-    { image: porch2, category: 'porch', categoryName: 'המרפסת שלנו' },
-    { image: porch3, category: 'porch', categoryName: 'המרפסת שלנו' },
-    { image: porch4, category: 'porch', categoryName: 'המרפסת שלנו' },
-    { image: extra_room1, category: 'extra_room', categoryName: 'חדר נוסף' },
-    { image: extra_room2, category: 'extra_room', categoryName: 'חדר נוסף' },
-  ], [])
+  const [category, setCategory] = useState<GalleryCategory | null>(null)
+  const [expanded, setExpanded] = useState(false)
 
-  // ערך ראשוני קבוע - 12 תמונות ראשונות (ללא ערבוב) כדי למנוע hydration mismatch
-  const initialImages = useMemo(() => baseImages.slice(0, 12), [baseImages])
-  const [allImages, setAllImages] = useState<GalleryItem[]>(initialImages)
+  const matching = category ? GALLERY_PHOTOS.filter((photo) => photo.category === category) : GALLERY_PHOTOS
+  const isPreview = !category && !expanded
+  const visible = isPreview ? matching.slice(0, GALLERY_PREVIEW_COUNT) : matching
 
-  // ערבוב אקראי רק בצד הלקוח אחרי hydration
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const shuffled = [...baseImages].sort(() => Math.random() - 0.5)
-      setAllImages(shuffled.slice(0, 12))
-    }
-  }, [baseImages])
+  // The lightbox browses all matching photos, including those behind "show all".
+  // Without JavaScript the link simply opens the photo.
+  const openLightbox = async (event: MouseEvent, index: number) => {
+    event.preventDefault()
+    const { default: GLightbox } = await import('glightbox')
+    const lightbox = GLightbox({
+      elements: matching.map(({ image, alt }) => ({ href: image.src, type: 'image', alt })),
+      openEffect: 'fade',
+      closeEffect: 'fade',
+    })
+    lightbox.on('close', () => setTimeout(() => lightbox.destroy(), 500))
+    lightbox.openAt(index)
+  }
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      import('@/helpers/init-isotope').then(({ initIsotope }) => {
-        initIsotope()
-      })
-    }
-  }, [])
   return (
-    <>
-      <section id="portfolio-gallery" className="section">
-        <Container>
-          <Row>
-            <Col lg={12}>
-              <div className="text-center">
-                <ul className="col container-filter portfolioFilte list-unstyled mb-0 grid-menu" data-target=".portfolioContainer" id="filter">
-                  <li>
-                    <a className="categories active" data-filter="*">
-                      הכל
-                    </a>
-                  </li>
-                  <li>
-                    <a className="categories" data-filter=".living_room">
-                      חלל משותף
-                    </a>
-                  </li>
-                  <li>
-                    <a className="categories" data-filter=".master_bedroom">
-                      יחידת הורים
-                    </a>
-                  </li>
-                  <li>
-                    <a className="categories" data-filter=".porch">
-                      המרפסת שלנו
-                    </a>
-                  </li>
-                  <li>
-                    <a className="categories" data-filter=".extra_room">
-                      חדר נוסף
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </Col>
-          </Row>
-          <div className="port portfolio-masonry mt-4">
-            <div className="portfolioContainer row" data-isotope='{ "layoutMode": "masonry" }'>
-              {allImages.map((item, index) => (
-                <Col key={index} lg={4} md={6} sm={6} xs={12} className={`p-4 grid-item ${item.category}`}>
-                  <div className="item-box">
-                    <GlightBox className="mfp-image" href={item.image.src} title={item.categoryName}>
-                      <Image className="item-container img-fluid" src={item.image} alt={item.categoryName} />
-                      <div className="item-mask">
-                        <div className="item-caption">
-                          <p className="text-dark mb-0">{item.categoryName}</p>
-                        </div>
-                      </div>
-                    </GlightBox>
-                  </div>
-                </Col>
-              ))}
-            </div>
+    <section id="portfolio-gallery" className="section">
+      <Container>
+        <div className="gallery-filter" role="group" aria-label="סינון התמונות לפי חלל">
+          <button type="button" aria-pressed={!category} onClick={() => setCategory(null)}>
+            הכל
+          </button>
+          {GALLERY_CATEGORIES.map(({ id, name }) => (
+            <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}>
+              {name}
+            </button>
+          ))}
+        </div>
+
+        <div className="gallery-grid">
+          {visible.map(({ image, alt }, index) => (
+            <a key={image.src} href={image.src} onClick={(event) => openLightbox(event, index)}>
+              <Image src={image} alt={alt} sizes="(max-width: 991px) 50vw, 400px" />
+            </a>
+          ))}
+        </div>
+
+        {isPreview && (
+          <div className="text-center mt-4">
+            <button type="button" className="btn btn-outline-dark" onClick={() => setExpanded(true)}>
+              לכל {matching.length} התמונות
+            </button>
           </div>
-        </Container>
-      </section>
-    </>
+        )}
+      </Container>
+    </section>
   )
 }
 
