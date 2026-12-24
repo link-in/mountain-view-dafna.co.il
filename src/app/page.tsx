@@ -12,6 +12,7 @@ import Portfolio from '@/components/home/Portfolio'
 import WhatsAppButton from '@/components/home/WhatsAppButton'
 import WazeButton from '@/components/home/WazeButton'
 import HotelStructuredDataServer from '@/components/home/HotelStructuredDataServer'
+import HouseRules from '@/components/home/HouseRules'
 import PriceSummary from '@/components/home/PriceSummary'
 import type { Metadata } from 'next'
 
@@ -53,6 +54,7 @@ const Page = () => {
       <Portfolio />
       <ReviewsCarousel />
       <PriceSummary />
+      <HouseRules />
       <Attractions />
       <Restaurants />
       <SecretTrails />

@@ -26,6 +26,9 @@ export default async function HotelStructuredDataServer() {
       addressCountry: 'IL',
     },
     geo: { '@type': 'GeoCoordinates', latitude: property.latitude, longitude: property.longitude },
+    checkinTime: property.checkInFrom,
+    checkoutTime: property.checkOutBy,
+    petsAllowed: property.petsAllowed,
     sameAs: [property.airbnbUrl],
     amenityFeature: property.amenities.map(({ he }) => ({ '@type': 'LocationFeatureSpecification', name: he, value: true })),
     containsPlace: {

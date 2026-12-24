@@ -183,6 +183,12 @@ export default async function PricesPage({ searchParams }: { searchParams: Searc
           <li key={amenity.en}>{amenity.he}</li>
         ))}
       </ul>
+      <h2>שעות וכללי הבית</h2>
+      <ul>
+        {property.houseRules.map((rule) => (
+          <li key={rule.en}>{rule.he}</li>
+        ))}
+      </ul>
       <p>
         לשאלות: <a href={`tel:${property.phoneIntl}`}>{property.phone}</a> או <a href={property.whatsappUrl}>וואטסאפ</a>.
       </p>
@@ -193,6 +199,11 @@ export default async function PricesPage({ searchParams }: { searchParams: Searc
           {property.descriptionEn}
           {rates && range && ` Nights cost ₪${range.min} to ₪${range.max} for ${rates.rule.includedGuests} guests, depending on the date.`} Choose dates in the form above to see the exact total in Israeli shekels.
         </p>
+        <ul>
+          {property.houseRules.map((rule) => (
+            <li key={rule.en}>{rule.en}</li>
+          ))}
+        </ul>
       </section>
     </main>
   )

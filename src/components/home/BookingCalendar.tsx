@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useMemo } from 'react'
+import { property } from '@/lib/property'
 
 // Date utility functions
 const normalizeDate = (value: Date) => {
@@ -826,6 +827,17 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
               )}
             </div>
           )}
+
+          <details style={{ marginBottom: '16px', color: '#444', fontSize: '0.95rem' }}>
+            <summary style={{ cursor: 'pointer' }}>
+              כניסה מ-{property.checkInFrom}, יציאה עד {property.checkOutBy}. שעות וכללי הבית
+            </summary>
+            <ul style={{ margin: '10px 0 0', paddingRight: '20px', paddingLeft: 0 }}>
+              {property.houseRules.map((rule) => (
+                <li key={rule.en}>{rule.he}</li>
+              ))}
+            </ul>
+          </details>
 
           <button
             type="submit"

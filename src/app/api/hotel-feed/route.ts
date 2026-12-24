@@ -30,6 +30,8 @@ export async function GET() {
       <date>${day.date}</date>
       <price currency="ILS">${day.price ?? 0}</price>
       <availability>${isAvailable ? 1 : 0}</availability>
+      <checkin>${property.checkInFrom}</checkin>
+      <checkout>${property.checkOutBy}</checkout>
       <occupancy>2</occupancy>
       <url>https://mountain-view-dafna.co.il</url>
     </result>`)
