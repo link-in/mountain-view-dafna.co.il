@@ -26,6 +26,9 @@ ${property.amenities.map((a) => `- ${a.en} (${a.he})`).join('\n')}
 ## Check-in, check-out and house rules
 ${property.houseRules.map((r) => `- ${r.en} (${r.he})`).join('\n')}
 
+## Cancellation policy (direct bookings)
+${property.cancellationPolicy.map((t) => `- ${t.en} (${t.he})`).join('\n')}
+
 ## Prices (Israeli shekels, ILS)
 ${prices}- [Prices and availability for the next six months](${SITE_URL}/prices)
 

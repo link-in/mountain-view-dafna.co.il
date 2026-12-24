@@ -54,5 +54,10 @@ export const property = {
     { he: 'בלי צילומים מסחריים', en: 'No commercial photography' },
     { he: "נועלים את הבית בצ'ק-אאוט", en: 'Lock up at check-out' },
   ],
+  // Applies to direct bookings, the same terms as on Booking.com (owner decision 24.12.2026).
+  cancellationPolicy: [
+    { he: 'ביטול חינם עד 5 ימים לפני ההגעה, עם החזר מלא', en: 'Free cancellation with a full refund up to 5 days before arrival' },
+    { he: 'בביטול במהלך 5 הימים שלפני ההגעה, או באי-הגעה, אין החזר', en: 'No refund when cancelling within 5 days of arrival, or for a no-show' },
+  ],
   photos: ['/photos/IMG_2253.JPG', '/photos/IMG_2254.JPG', '/photos/IMG_2269.JPG', '/photos/IMG_2277.JPG', '/photos/IMG_2287.JPG'],
 } as const

@@ -828,6 +828,15 @@ export default function BookingCalendar({ onClose }: BookingCalendarProps) {
             </div>
           )}
 
+          <div style={{ marginBottom: '12px', color: '#444', fontSize: '0.95rem' }}>
+            <strong>מדיניות ביטולים</strong>
+            <ul style={{ margin: '6px 0 0', paddingRight: '20px', paddingLeft: 0 }}>
+              {property.cancellationPolicy.map((term) => (
+                <li key={term.en}>{term.he}</li>
+              ))}
+            </ul>
+          </div>
+
           <details style={{ marginBottom: '16px', color: '#444', fontSize: '0.95rem' }}>
             <summary style={{ cursor: 'pointer' }}>
               כניסה מ-{property.checkInFrom}, יציאה עד {property.checkOutBy}. שעות וכללי הבית
