@@ -1,25 +1,4 @@
-.open {
-  position: fixed;
-  bottom: 30px;
-  left: 30px;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
-  border: 0;
-  border-radius: 50%;
-  background: #0f766e;
-  color: #fff;
-  box-shadow: 0 6px 20px rgba(15, 60, 56, 0.35);
-}
-
-.open:hover {
-  background: #115e59;
-}
-
-/* Above the WhatsApp and Waze buttons, which used to cover the window. */
+/* Above the quick actions bar. */
 .overlay {
   position: fixed;
   inset: 0;

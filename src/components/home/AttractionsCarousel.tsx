@@ -103,47 +103,12 @@ const AttractionsCarousel = () => {
   }, [selectedAttraction, closeModal])
 
   return (
-    <section 
-      className="section"
-      style={{
-        background: '#ffffff',
-        padding: '60px 0',
-        direction: 'rtl',
-      }}
-    >
+    <section className="home-section bg-white">
       <Container>
-        <div 
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            marginBottom: '40px',
-            flexWrap: 'wrap',
-            gap: '20px',
-          }}
-        >
+        <div className="section-head">
           <div>
-            <h2 
-              style={{
-                fontSize: '42px',
-                fontWeight: 'bold',
-                color: '#0d9488',
-                marginBottom: '10px',
-                lineHeight: '1.2',
-                textShadow: '0 2px 4px rgba(0, 0, 0, 0.05)',
-                fontFamily: 'Rubik, sans-serif',
-              }}
-            >
-              אטרקציות באזור
-            </h2>
-            <p 
-              style={{
-                fontSize: '18px',
-                color: '#4b5563',
-                margin: 0,
-                lineHeight: '1.8',
-              }}
-            >
+            <h2 className="section-title">אטרקציות באזור</h2>
+            <p className="section-lead">
               האזור שלנו מציע מגוון רחב של אטרקציות ופעילויות לכל המשפחה
             </p>
           </div>

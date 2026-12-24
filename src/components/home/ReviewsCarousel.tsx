@@ -4,6 +4,7 @@ import React, { useRef, useState, useEffect } from 'react'
 import { Container } from 'react-bootstrap'
 import { Icon } from '@iconify/react'
 import { reviews as staticReviews, Review } from '@/data/reviews'
+import { property } from '@/lib/property'
 
 const AirbnbLogo = () => (
   <img
@@ -134,71 +135,18 @@ const ReviewsCarousel = () => {
   }
 
   return (
-    <section
-      className="section"
-      style={{
-        background: 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)',
-        padding: '70px 0',
-        direction: 'rtl',
-      }}
-    >
+    <section className="home-section bg-white">
       <Container>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            marginBottom: '40px',
-            flexWrap: 'wrap',
-            gap: '20px',
-          }}
-        >
+        <div className="section-head">
           <div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                marginBottom: '12px',
-              }}
-            >
-              <div
-                style={{
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '14px',
-                  background: 'rgba(13, 148, 136, 0.12)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon icon="mdi:comment-quote" style={{ fontSize: '26px', color: '#0d9488' }} />
-              </div>
-              <h2
-                style={{
-                  fontSize: '42px',
-                  fontWeight: 'bold',
-                  color: '#0d9488',
-                  margin: 0,
-                  lineHeight: '1.2',
-                  fontFamily: 'Rubik, sans-serif',
-                }}
-              >
-                ביקורות אורחים
-              </h2>
-            </div>
-            <p
-              style={{
-                fontSize: '18px',
-                color: '#4b5563',
-                margin: 0,
-                lineHeight: '1.8',
-                maxWidth: '640px',
-              }}
-            >
-              מילים אמיתיות מאנשים שהתארחו אצלנו וחזרו הביתה עם חיוך.
-            </p>
+            <h2 className="section-title">ביקורות אורחים</h2>
+            <p className="section-lead">מילים אמיתיות מאנשים שהתארחו אצלנו וחזרו הביתה עם חיוך.</p>
+            <a className="guest-rating" href={property.airbnbUrl} target="_blank" rel="noopener noreferrer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+              </svg>
+              <strong>{property.airbnbRating}</strong> מתוך 5 ב-Airbnb
+            </a>
           </div>
 
           <div

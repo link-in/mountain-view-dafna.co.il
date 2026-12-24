@@ -21,7 +21,7 @@ const Gallery = () => {
     event.preventDefault()
     const { default: GLightbox } = await import('glightbox')
     const lightbox = GLightbox({
-      elements: matching.map(({ image, alt }) => ({ href: image.src, type: 'image', alt })),
+      elements: matching.map(({ image, alt, caption }) => ({ href: image.src, type: 'image', alt, description: caption })),
       openEffect: 'fade',
       closeEffect: 'fade',
     })
@@ -30,8 +30,9 @@ const Gallery = () => {
   }
 
   return (
-    <section id="portfolio-gallery" className="section">
+    <section id="portfolio-gallery" className="home-section bg-white">
       <Container>
+        <h2 className="section-title">הצצה פנימה</h2>
         <div className="gallery-filter" role="group" aria-label="סינון התמונות לפי חלל">
           <button type="button" aria-pressed={!category} onClick={() => setCategory(null)}>
             הכל

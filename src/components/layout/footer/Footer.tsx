@@ -1,3 +1,4 @@
+import { property } from '@/lib/property'
 import { Col, Container, Row } from 'react-bootstrap'
 
 const Footer = () => {
@@ -8,7 +9,7 @@ const Footer = () => {
           <Row>
             <Col lg={12}>
               <div className="pt-4 pb-4 text-center">
-                <p className="text-white mb-0">{new Date().getFullYear()} © link-in. </p>
+                <p className="text-white mb-0">{new Date().getFullYear()} © {property.name}</p>
               </div>
             </Col>
           </Row>
