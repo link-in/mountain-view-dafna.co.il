@@ -7,6 +7,7 @@ const OLD_TEMPLATE_PATHS = ['/contact', '/about', '/service', '/shop', '/blog', 
 const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
+    qualities: [60, 75],
   },
   turbopack: {},
   async redirects() {

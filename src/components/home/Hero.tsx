@@ -1,214 +1,129 @@
 'use client'
 
-import Image from 'next/image'
-import { Container } from 'react-bootstrap'
-import { useState, useEffect } from 'react'
+import { getImageProps } from 'next/image'
+import { OPEN_BOOKING_EVENT } from './FloatingAvailability'
+import { useEffect, useRef, useState } from 'react'
 
-// רשימת תמונות הרקע לסליידר
-// הקבצים נמצאים ב-public/photos, ו-next/image מגיש לכל מסך גרסה בגודל מתאים
-const backgroundImages = [
-  '/photos/IMG_2254.JPG',
-  '/photos/IMG_2277.JPG',
-  '/photos/IMG_2269.JPG',
-  '/photos/IMG_2287.JPG',
-]
+// לולאה קצרה בלי קול מתוך סרטון הצילום. התמונה היא הפריים הראשון של הלולאה,
+// ולכן המעבר ממנה לסרטון לא מורגש
+const POSTER_DESKTOP = '/video/hero-poster-desktop.jpg'
+const POSTER_MOBILE = '/video/hero-poster-mobile.jpg'
+const VIDEO_DESKTOP = '/video/hero-desktop.mp4'
+const VIDEO_MOBILE = '/video/hero-mobile.mp4'
+
+// מסך לגובה מקבל תמונה וסרטון ריבועיים, כדי לא להוריד צדדים שלא רואים
+const PORTRAIT = '(max-aspect-ratio: 1/1)'
+
+const poster = { alt: 'קיבוץ דפנה והרי הגולן והחרמון במבט מהאוויר', quality: 60 }
+const { props: desktopPoster } = getImageProps({
+  ...poster,
+  src: POSTER_DESKTOP,
+  width: 1920,
+  height: 1080,
+  sizes: 'max(100vw, 150vh)',
+  loading: 'eager',
+  fetchPriority: 'high',
+})
+const { props: mobilePoster } = getImageProps({
+  ...poster,
+  src: POSTER_MOBILE,
+  width: 1080,
+  height: 1080,
+  sizes: '100vw',
+})
+
+const layerStyle = {
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
+} as const
 
 const Hero = () => {
-  const [currentSlide, setCurrentSlide] = useState(0)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [videoSrc, setVideoSrc] = useState<string | null>(null)
+  const [hasStarted, setHasStarted] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(false)
 
-  // רק התמונה הראשונה נטענת מיד. השאר נטענות אחרי שהדף סיים להיטען,
-  // כדי שלא יתחרו בה על רוחב הפס
-  const [loadAllSlides, setLoadAllSlides] = useState(false)
-
-  // מחליפים תמונה על המסך רק אחרי שהיא נטענה, כדי שלא יופיע רקע ריק בחיבור איטי
-  const [loadedSlides, setLoadedSlides] = useState<number[]>([0])
-  const [visibleSlide, setVisibleSlide] = useState(0)
-  if (visibleSlide !== currentSlide && loadedSlides.includes(currentSlide)) {
-    setVisibleSlide(currentSlide)
-  }
-
+  // הסרטון נטען רק אחרי שהדף סיים להיטען, כדי שלא יאט את הופעת התמונה הראשית.
+  // בחיסכון בנתונים, או כשהגולש ביקש להפחית תנועה, נשארת רק התמונה
   useEffect(() => {
-    const onLoad = () => setLoadAllSlides(true)
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (connection?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const loadVideo = () =>
+      setVideoSrc(window.matchMedia(PORTRAIT).matches ? VIDEO_MOBILE : VIDEO_DESKTOP)
+
     if (document.readyState === 'complete') {
-      onLoad()
+      loadVideo()
       return
     }
-    window.addEventListener('load', onLoad)
-    return () => window.removeEventListener('load', onLoad)
+    window.addEventListener('load', loadVideo)
+    return () => window.removeEventListener('load', loadVideo)
   }, [])
 
-  // החלפה אוטומטית כל 5 שניות
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % backgroundImages.length)
-    }, 5000)
-
-    return () => clearInterval(interval)
-  }, [])
-
-  const goToSlide = (index: number) => {
-    setCurrentSlide(index)
-  }
-
-  const goToPrevious = () => {
-    setCurrentSlide((prev) => (prev - 1 + backgroundImages.length) % backgroundImages.length)
-  }
-
-  const goToNext = () => {
-    setCurrentSlide((prev) => (prev + 1) % backgroundImages.length)
+  const togglePlayback = () => {
+    const video = videoRef.current
+    if (!video) return
+    if (video.paused) {
+      video.play().catch(() => {})
+    } else {
+      video.pause()
+    }
   }
 
   return (
-    <>
-      <section className="bg-image-slider bg-light" id="home" style={{ position: 'relative', borderBottom: '10px solid #2e2e2e', paddingTop: '80px' }}>
-        {/* תמונות רקע */}
-        <div className="slider-backgrounds">
-          {backgroundImages.map((image, index) => (
-            <div
-              key={index}
-              className={`slider-background ${index === visibleSlide ? 'active' : ''}`}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: '100%',
-                opacity: index === visibleSlide ? 1 : 0,
-                transition: 'opacity 1s ease-in-out',
-                zIndex: 1,
-              }}
-            >
-              {(index === 0 || index === currentSlide || loadAllSlides) && (
-                <Image
-                  src={image}
-                  alt={index === 0 ? 'הנוף מהצימר נוף הרים בדפנה' : ''}
-                  fill
-                  // התמונות רוחביות וממלאות מסך גבוה בנייד, ולכן הרוחב נגזר גם מגובה המסך
-                  sizes="(max-width: 768px) 100vh, max(100vw, 150vh)"
-                  preload={index === 0}
-                  fetchPriority={index === 0 ? 'high' : 'low'}
-                  onLoad={() => setLoadedSlides((prev) => (prev.includes(index) ? prev : [...prev, index]))}
-                  style={{ objectFit: 'cover' }}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-        
-        <div className="" style={{ zIndex: 2 }} />
-        
-        {/* כפתורי ניווט */}
-        <button
-          className="slider-nav-btn slider-nav-prev"
-          onClick={goToPrevious}
-          style={{
-            position: 'absolute',
-            left: '20px',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            zIndex: 3,
-            background: 'transparent',
-            border: 'none',
-            borderRadius: '50%',
-            width: '50px',
-            height: '50px',
-            cursor: 'pointer',
-            fontSize: '24px',
-            color: 'black',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            transition: 'all 0.3s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'transparent'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'transparent'
-          }}
-        >
-          ‹
-        </button>
-        
-        <button
-          className="slider-nav-btn slider-nav-next"
-          onClick={goToNext}
-          style={{
-            position: 'absolute',
-            right: '20px',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            zIndex: 3,
-            background: 'transparent',
-            border: 'none',
-            borderRadius: '50%',
-            width: '50px',
-            height: '50px',
-            cursor: 'pointer',
-            fontSize: '24px',
-            color: 'black',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            transition: 'all 0.3s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'transparent'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'transparent'
-          }}
-        >
-          ›
-        </button>
+    <section className="bg-image-slider bg-light" id="home" style={{ borderBottom: '10px solid #2e2e2e' }}>
+      <picture>
+        <source media={PORTRAIT} srcSet={mobilePoster.srcSet} sizes={mobilePoster.sizes} />
+        <img {...desktopPoster} style={layerStyle} />
+      </picture>
 
-        {/* נקודות ניווט */}
-        <div
-          className="slider-dots"
-          style={{
-            position: 'absolute',
-            bottom: '30px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 3,
-            display: 'flex',
-            gap: '10px',
+      {videoSrc && (
+        <video
+          ref={videoRef}
+          src={videoSrc}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+          tabIndex={-1}
+          onPlaying={() => {
+            setHasStarted(true)
+            setIsPlaying(true)
           }}
-        >
-          {backgroundImages.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => goToSlide(index)}
-              className={`slider-dot ${index === currentSlide ? 'active' : ''}`}
-              style={{
-                width: '12px',
-                height: '12px',
-                borderRadius: '50%',
-                border: 'none',
-                background: index === currentSlide ? 'white' : 'rgba(255, 255, 255, 0.5)',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-              }}
-            />
-          ))}
-        </div>
+          onPause={() => setIsPlaying(false)}
+          style={{ ...layerStyle, opacity: hasStarted ? 1 : 0, transition: 'opacity 0.6s ease' }}
+        />
+      )}
 
-        <Container style={{ position: 'relative', zIndex: 2 }}>
-          {/* <Row className="justify-content-center">
-            <Col lg={8}>
-              <div className="text-center">
-                <h1 style={{ fontSize: '90px' , fontWeight: 'bold', textShadow: '5px 4px 8px #000', color: '#0aa4f1' }}> 
-                  <span className="font-weight-300">נוף הרים</span> בדפנה
-                </h1>
-                <h4 className="font-weight-300 mt-4 line-height_1_4">
-                  בין פלגי הדן אל מול נוף חרמון שוכנת יחידת האירוח שלנו ... ואתם מוזמנים
-                </h4>
-              </div>
-            </Col>
-          </Row> */}
-        </Container>
-      </section>
-    </>
+      <div className="hero-content">
+        <h1 className="hero-title">נוף הרים בדפנה</h1>
+        <p className="hero-subtitle">בין פלגי הדן אל מול נופי חרמון</p>
+        <button
+          type="button"
+          className="hero-cta"
+          onClick={() => window.dispatchEvent(new Event(OPEN_BOOKING_EVENT))}
+        >
+          בדיקת זמינות ומחירים
+        </button>
+      </div>
+
+      {hasStarted && (
+        <button
+          type="button"
+          className="hero-video-toggle"
+          onClick={togglePlayback}
+          aria-label={isPlaying ? 'עצירת הסרטון' : 'הפעלת הסרטון'}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            {isPlaying ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}
+          </svg>
+        </button>
+      )}
+    </section>
   )
 }
 
