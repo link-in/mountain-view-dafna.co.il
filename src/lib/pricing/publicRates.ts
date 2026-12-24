@@ -9,7 +9,8 @@
  */
 import { unstable_cache } from 'next/cache'
 import { addDays, computeQuote, fetchCalendar, getGuestRule, isClosed, isIsoDate } from './directQuote'
-import type { CalendarDay, GuestRule, QuoteInput, QuoteResult } from './directQuote'
+import type { CalendarDay, GuestRule, Quote, QuoteInput, QuoteResult } from './directQuote'
+import { SITE_URL } from '@/lib/property'
 
 const CALENDAR_DAYS = 365
 
@@ -62,6 +63,19 @@ export function nearbyStays(rates: PublicRates, checkIn: string, nights: number,
   }
   return found.sort((a, b) => a.checkIn.localeCompare(b.checkIn))
 }
+
+/** What to offer instead of a stay that cannot be booked: the closest free dates, long enough for the minimum stay. */
+export function closestStays(rates: PublicRates | null, result: QuoteResult, input: QuoteInput) {
+  if (!rates || result.ok || !['unavailable', 'no_price', 'min_stay'].includes(result.code)) return []
+  const { checkIn, checkOut } = input
+  if (!isIsoDate(checkIn) || !isIsoDate(checkOut)) return []
+  const nights = Math.max(result.minStay ?? 1, Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000))
+  return nearbyStays(rates, checkIn, nights, Number(input.numAdult ?? 2), Number(input.numChild ?? 0))
+}
+
+/** A link to `path` with the dates and guests filled in. */
+export const stayUrl = (path: string, q: Quote) =>
+  `${SITE_URL}${path}?checkin=${q.checkIn}&checkout=${q.checkOut}&adults=${q.numAdult}&children=${q.numChild}`
 
 const isFree = (day: CalendarDay) => !isClosed(day) && (day.price ?? 0) > 0
 

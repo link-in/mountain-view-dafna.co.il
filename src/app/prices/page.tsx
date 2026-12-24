@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { property, SITE_URL } from '@/lib/property'
 import { addDays } from '@/lib/pricing/directQuote'
 import type { Quote } from '@/lib/pricing/directQuote'
-import { getPublicRates, nearbyStays, priceRange, quoteFromRates, ratePeriods, todayInIsrael } from '@/lib/pricing/publicRates'
+import { closestStays, getPublicRates, priceRange, quoteFromRates, ratePeriods, todayInIsrael } from '@/lib/pricing/publicRates'
 import styles from './prices.module.css'
 
 /**
@@ -16,6 +16,14 @@ export const metadata: Metadata = {
   title: 'מחירים וזמינות | נוף הרים בדפנה, יחידת אירוח בגליל העליון',
   description: 'מחיר ללילה וזמינות מעודכנת ביחידת האירוח נוף הרים בקיבוץ דפנה, בגליל העליון. בוחרים תאריכים ומספר אורחים ורואים מחיר סופי.',
   alternates: { canonical: '/prices' },
+  openGraph: {
+    type: 'website',
+    locale: 'he_IL',
+    url: '/prices',
+    siteName: property.name,
+    title: 'מחירים וזמינות | נוף הרים בדפנה',
+    images: [{ url: property.photos[0], alt: 'המטבח ופינת האוכל' }],
+  },
 }
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
@@ -33,8 +41,8 @@ const Day = ({ iso }: { iso: string }) => <time dateTime={iso}>{dateText(iso)}</
 
 export default async function PricesPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams
-  const checkIn = first(params.checkin)
-  const checkOut = first(params.checkout)
+  const checkIn = first(params.checkin ?? params.checkIn)
+  const checkOut = first(params.checkout ?? params.checkOut)
   const adults = Number(first(params.adults) ?? 2)
   const children = Number(first(params.children) ?? 0)
   const today = todayInIsrael()
@@ -42,16 +50,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Searc
   const rates = await getPublicRates()
   const result = checkIn || checkOut ? quoteFromRates(rates, { checkIn, checkOut, numAdult: adults, numChild: children }) : null
   const range = rates && priceRange(rates)
-  const alternatives =
-    rates && result && !result.ok && checkIn && checkOut && ['unavailable', 'no_price', 'min_stay'].includes(result.code)
-      ? nearbyStays(
-          rates,
-          checkIn,
-          Math.max(result.minStay ?? 1, Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000)),
-          adults,
-          children,
-        )
-      : []
+  const alternatives = result ? closestStays(rates, result, { checkIn, checkOut, numAdult: adults, numChild: children }) : []
 
   return (
     <main className={styles.page} dir="rtl">
@@ -183,6 +182,20 @@ export default async function PricesPage({ searchParams }: { searchParams: Searc
           <li key={amenity.en}>{amenity.he}</li>
         ))}
       </ul>
+      <h2>איפה ישנים</h2>
+      <ul>
+        {property.beds.map((bed) => (
+          <li key={bed.en}>{bed.he}</li>
+        ))}
+      </ul>
+      <h2>מה קרוב</h2>
+      <ul>
+        {property.nearby.map((place) => (
+          <li key={place.en}>
+            {place.he}: {place.minutes} דק&apos; נסיעה
+          </li>
+        ))}
+      </ul>
       <h2>שעות וכללי הבית</h2>
       <ul>
         {property.houseRules.map((rule) => (
@@ -206,6 +219,17 @@ export default async function PricesPage({ searchParams }: { searchParams: Searc
           {rates && range && ` Nights cost ₪${range.min} to ₪${range.max} for ${rates.rule.includedGuests} guests, depending on the date.`} Choose dates in the form above to see the exact total in Israeli shekels.
         </p>
         <ul>
+          {property.beds.map((bed) => (
+            <li key={bed.en}>{bed.en}</li>
+          ))}
+          {property.amenities.map((amenity) => (
+            <li key={amenity.en}>{amenity.en}</li>
+          ))}
+          {property.nearby.map((place) => (
+            <li key={place.en}>
+              {place.en}: {place.minutes} minutes by car
+            </li>
+          ))}
           {[...property.houseRules, ...property.cancellationPolicy].map((rule) => (
             <li key={rule.en}>{rule.en}</li>
           ))}

@@ -56,10 +56,8 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: 'https://mountain-view-dafna.co.il/photos/logo.png',
-        width: 1200,
-        height: 630,
-        alt: 'נוף הרים בדפנה',
+        url: 'https://mountain-view-dafna.co.il/photos/unit/porch-seating.jpg',
+        alt: 'המרפסת של נוף הרים בדפנה',
       },
     ],
   },
@@ -67,7 +65,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'נוף הרים בדפנה',
     description: SITE_DESCRIPTION,
-    images: ['https://mountain-view-dafna.co.il/photos/logo.png'],
+    images: ['https://mountain-view-dafna.co.il/photos/unit/porch-seating.jpg'],
   },
 }
 
@@ -90,6 +88,7 @@ export default function RootLayout({
   return (
     <html lang="he">
       <head>
+        <link rel="alternate" type="text/plain" title="Summary for AI assistants" href="/llms.txt" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
       <body className={`${openSans.className} ${poppins.variable} ${rubik.variable}`}>

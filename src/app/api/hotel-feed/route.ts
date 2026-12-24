@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { addDays, fetchCalendar, isClosed } from '@/lib/pricing/directQuote'
-import { todayInIsrael } from '@/lib/pricing/publicRates'
+import { addDays, isClosed } from '@/lib/pricing/directQuote'
+import { getPublicRates } from '@/lib/pricing/publicRates'
 import { property, SITE_URL } from '@/lib/property'
 
 // Same price as on the site, Airbnb and Booking.com: the Beds24 price, no markup.
@@ -8,9 +8,11 @@ import { property, SITE_URL } from '@/lib/property'
 export async function GET() {
   try {
     // Next 180 days. A night is free only if Beds24 says so, the same check the booking uses.
-    const today = todayInIsrael()
-    const calendar = await fetchCalendar(today, addDays(today, 180))
-    if (!calendar) throw new Error('Beds24 calendar unavailable')
+    // From the shared 10 minute cache, so a crawler never uses up the Beds24 quota.
+    const rates = await getPublicRates()
+    if (!rates) throw new Error('Beds24 calendar unavailable')
+    const lastDay = addDays(rates.from, 180)
+    const calendar = rates.days.filter((day) => day.date >= rates.from && day.date <= lastDay)
 
     // Generate XML
     const items: string[] = []
