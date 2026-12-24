@@ -39,6 +39,7 @@ LowProfile v11, ‏`src/lib/cardcom/client.ts`.
 - Airbnb שולח ביקורות בלי שם. השם הפרטי נלקח מההזמנה ב-Beds24 לפי קוד האישור, ולא נשמר שם משפחה. הזמנות כבר לא מועתקות לטבלה `bookings`.
 - הסנכרון שומר על מה שתוקן ידנית בטבלה: שם (`user_name`) והסתרה (`is_active = false`).
 - ביקורת בלי ציון או בלי טקסט לא נשמרת.
+- ביקורות שהבעלים ביקש לא להציג: `HIDDEN_REVIEWS` ב-`src/app/api/reviews/route.ts`.
 
 ## Google Hotels ו-SEO
 - `/api/hotel-feed`: מחירים יומיים בשביל Google Hotels (קישורי הזמנה חינמיים). המחיר זהה למחיר באתר.
