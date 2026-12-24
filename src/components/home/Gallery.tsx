@@ -21,7 +21,7 @@ const Gallery = () => {
     event.preventDefault()
     const { default: GLightbox } = await import('glightbox')
     const lightbox = GLightbox({
-      elements: matching.map(({ image, alt }) => ({ href: image.src, type: 'image', alt })),
+      elements: matching.map(({ image, alt, caption }) => ({ href: image.src, type: 'image', alt, description: caption })),
       openEffect: 'fade',
       closeEffect: 'fade',
     })

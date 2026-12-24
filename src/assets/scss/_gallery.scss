@@ -54,3 +54,15 @@
         gap: 20px;
     }
 }
+
+// Caption under the photo in the lightbox
+.glightbox-container .gslide-description {
+    direction: rtl;
+    text-align: center;
+    .gslide-desc {
+        margin: 0;
+        font-family: $font-family-headings;
+        font-size: 17px;
+        letter-spacing: 0;
+    }
+}
