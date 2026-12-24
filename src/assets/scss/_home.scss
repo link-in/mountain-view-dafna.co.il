@@ -6,10 +6,10 @@
     overflow: hidden;
     background-size: cover;
     background-position: center center;
-    // בנייד הסרטון מתחיל מתחת לסרגל העליון (70px), ויחד הם ממלאים מסך אחד
-    height: calc(100vh - 71px);
-    height: calc(100svh - 71px);
-    min-height: 440px;
+    // בנייד הסרטון ריבועי, כדי שכל הפריים ייראה בלי לגלול
+    aspect-ratio: 1;
+    max-height: 65vh;
+    max-height: 65svh;
     
     // הכהיה עדינה, כדי שהטקסט הלבן ייקרא מעל כל קטע בסרטון
     &::after {
@@ -32,9 +32,8 @@
         font-family: Rubik, sans-serif;
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 2px 18px rgba(0, 0, 0, 0.55);
 
-        // במסך צר, מעל הכפתורים הצפים שבצד שמאל
-        @media (max-width: 768px) {
-            inset: auto 0 235px;
+        @media (max-width: 991.98px) {
+            inset: auto 0 16px;
             transform: none;
         }
     }
@@ -54,6 +53,24 @@
         font-size: clamp(16px, 1.2vw, 19px);
         font-weight: 500;
         line-height: 1.4;
+    }
+
+    // בנייד השם כבר מופיע בסרגל העליון. הכותרת נשארת לקוראי מסך ולמנועי חיפוש
+    @media (max-width: 991.98px) {
+        &::after {
+            display: none;
+        }
+
+        .hero-title,
+        .hero-subtitle {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
     }
 
     .hero-cta {
@@ -80,8 +97,8 @@
 
     .hero-video-toggle {
         position: absolute;
-        bottom: 24px;
-        right: 24px;
+        bottom: 16px;
+        right: 16px;
         z-index: 3;
         display: flex;
         align-items: center;
@@ -103,6 +120,9 @@
 @media (min-width: 992px) {
     // נמוך מעט מהחלון, כדי שיראו שיש המשך לדף
     .bg-image-slider {
+        aspect-ratio: auto;
+        max-height: none;
+        min-height: 440px;
         height: calc(100vh - 60px);
         height: calc(100svh - 60px);
     }

@@ -11,7 +11,7 @@ const POSTER_MOBILE = '/video/hero-poster-mobile.jpg'
 const VIDEO_DESKTOP = '/video/hero-desktop.mp4'
 const VIDEO_MOBILE = '/video/hero-mobile.mp4'
 
-// מסך לגובה מקבל תמונה וסרטון שנחתכו לגובה, כדי לא להוריד צדדים שלא רואים
+// מסך לגובה מקבל תמונה וסרטון ריבועיים, כדי לא להוריד צדדים שלא רואים
 const PORTRAIT = '(max-aspect-ratio: 1/1)'
 
 const poster = { alt: 'קיבוץ דפנה והרי הגולן והחרמון במבט מהאוויר', quality: 60 }
@@ -27,9 +27,9 @@ const { props: desktopPoster } = getImageProps({
 const { props: mobilePoster } = getImageProps({
   ...poster,
   src: POSTER_MOBILE,
-  width: 720,
+  width: 1080,
   height: 1080,
-  sizes: 'max(100vw, 67vh)',
+  sizes: '100vw',
 })
 
 const layerStyle = {
