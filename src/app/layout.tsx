@@ -31,9 +31,12 @@ const rubik = Rubik({
   variable: '--font-rubik',
 })
 
+const SITE_DESCRIPTION =
+  'יחידת אירוח בקיבוץ דפנה, בין פלגי הדן אל מול נופי החרמון. 2 חדרי שינה, מטבח מאובזר, כניסה נפרדת ומרפסת נוף גדולה. הזמנה ישירה באתר.'
+
 export const metadata: Metadata = {
   title: 'נוף הרים בדפנה',
-  description: 'מערכת ניהול אירוח - נוף הרים בדפנה',
+  description: SITE_DESCRIPTION,
   icons: {
     icon: [
       { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
@@ -50,7 +53,7 @@ export const metadata: Metadata = {
     url: 'https://mountain-view-dafna.co.il',
     siteName: 'נוף הרים בדפנה',
     title: 'נוף הרים בדפנה',
-    description: 'מערכת ניהול אירוח - נוף הרים בדפנה',
+    description: SITE_DESCRIPTION,
     images: [
       {
         url: 'https://mountain-view-dafna.co.il/photos/logo.png',
@@ -63,7 +66,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'נוף הרים בדפנה',
-    description: 'מערכת ניהול אירוח - נוף הרים בדפנה',
+    description: SITE_DESCRIPTION,
     images: ['https://mountain-view-dafna.co.il/photos/logo.png'],
   },
 }

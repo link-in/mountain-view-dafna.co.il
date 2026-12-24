@@ -2,7 +2,6 @@
 // general.scss
 //
 
-
 body {
     font-family: $font-family-base;
     color: $dark !important;
@@ -24,8 +23,6 @@ h6 {
     color: #000000; // שחור
 }
 
-.btn,
-.btn:focus,
 button,
 button:focus {
     outline: none !important;

@@ -35,11 +35,6 @@
     letter-spacing: 1px;
 }
 
-#topnav .navigation-menu > li .submenu li a i {
-    margin-right: 10px;
-    font-size: 14px;
-}
-
 #topnav .logo {
     float: left;
     line-height: 70px;
@@ -53,14 +48,6 @@
 
 #topnav .menu-extras {
     float: right;
-}
-
-#topnav .has-submenu.active .menu-arrow {
-    border-color: $dark;
-}
-
-.has-submenu {
-    position: relative;
 }
 
 #topnav .navbar-toggle {
@@ -126,39 +113,6 @@
     background-color: transparent;
 }
 
-.menu-arrow {
-    border: solid $dark;
-    border-width: 0 1px 1px 0;
-    display: inline-block;
-    padding: 2px;
-    transform: rotate(45deg);
-    -webkit-transform: rotate(45deg);
-    position: absolute;
-    right: -12px;
-    top: 30px;
-}
-
-.submenu-arrow {
-    border: solid $muted;
-    border-width: 0 1px 1px 0;
-    display: inline-block;
-    padding: 3px;
-    transform: rotate(-45deg);
-    -webkit-transform: rotate(-45deg);
-    position: absolute;
-    right: 20px;
-    top: 18px;
-}
-
-.navigation-menu .has-submenu.active a {
-    color: $dark !important;
-}
-
-.navbar-sticky.darkheader .navigation-menu .has-submenu.active a {
-    color: $dark !important;
-}
-
-
 /*******************************
         STICKY
 *******************************/
@@ -182,11 +136,6 @@
 
 .navbar-sticky.darkheader .navigation-menu > li > a {
     color: $dark;
-}
-
-.navbar-sticky.darkheader .menu-arrow {
-    border-color: $dark;
-    border-width: 0 1px 1px 0;
 }
 
 .navbar-sticky.darkheader .logo {

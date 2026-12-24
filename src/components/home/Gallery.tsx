@@ -25,41 +25,40 @@ import Image from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
 import { Col, Container, Row } from 'react-bootstrap'
 
-interface PortfolioItem {
+interface GalleryItem {
   image: any
   category: string
   categoryName: string
-  title: string
 }
 
-const Portfolio = () => {
+const Gallery = () => {
   // מערך כל התמונות - ללא ערבוב כדי למנוע hydration mismatch
-  const baseImages: PortfolioItem[] = useMemo(() => [
-    { image: living_room1, category: 'living_room', categoryName: 'חלל משותף', title: 'living_room' },
-    { image: living_room2, category: 'living_room', categoryName: 'חלל משותף', title: 'living_room' },
-    { image: living_room3, category: 'living_room', categoryName: 'חלל משותף', title: 'living_room' },
-    { image: living_room4, category: 'living_room', categoryName: 'חלל משותף', title: 'living_room' },
-    { image: living_room5, category: 'living_room', categoryName: 'חלל משותף', title: 'living_room' },
-    { image: living_room6, category: 'living_room', categoryName: 'חלל משותף', title: 'living_room' },
-    { image: living_room7, category: 'living_room', categoryName: 'חלל משותף', title: 'living_room' },
-    { image: living_room8, category: 'living_room', categoryName: 'חלל משותף', title: 'living_room' },
-    { image: living_room9, category: 'living_room', categoryName: 'חלל משותף', title: 'living_room' },
-    { image: living_room10, category: 'living_room', categoryName: 'חלל משותף', title: 'living_room' },
-    { image: master_bedroom1, category: 'master_bedroom', categoryName: 'יחידת הורים', title: 'master_bedroom' },
-    { image: master_bedroom2, category: 'master_bedroom', categoryName: 'יחידת הורים', title: 'master_bedroom' },
-    { image: master_bedroom3, category: 'master_bedroom', categoryName: 'יחידת הורים', title: 'master_bedroom' },
-    { image: master_bedroom4, category: 'master_bedroom', categoryName: 'יחידת הורים', title: 'master_bedroom' },
-    { image: porch1, category: 'porch', categoryName: 'המרפסת שלנו', title: 'porch' },
-    { image: porch2, category: 'porch', categoryName: 'המרפסת שלנו', title: 'porch' },
-    { image: porch3, category: 'porch', categoryName: 'המרפסת שלנו', title: 'porch' },
-    { image: porch4, category: 'porch', categoryName: 'המרפסת שלנו', title: 'porch' },
-    { image: extra_room1, category: 'extra_room', categoryName: 'חדר נוסף', title: 'extra_room' },
-    { image: extra_room2, category: 'extra_room', categoryName: 'חדר נוסף', title: 'extra_room' },
+  const baseImages: GalleryItem[] = useMemo(() => [
+    { image: living_room1, category: 'living_room', categoryName: 'חלל משותף' },
+    { image: living_room2, category: 'living_room', categoryName: 'חלל משותף' },
+    { image: living_room3, category: 'living_room', categoryName: 'חלל משותף' },
+    { image: living_room4, category: 'living_room', categoryName: 'חלל משותף' },
+    { image: living_room5, category: 'living_room', categoryName: 'חלל משותף' },
+    { image: living_room6, category: 'living_room', categoryName: 'חלל משותף' },
+    { image: living_room7, category: 'living_room', categoryName: 'חלל משותף' },
+    { image: living_room8, category: 'living_room', categoryName: 'חלל משותף' },
+    { image: living_room9, category: 'living_room', categoryName: 'חלל משותף' },
+    { image: living_room10, category: 'living_room', categoryName: 'חלל משותף' },
+    { image: master_bedroom1, category: 'master_bedroom', categoryName: 'יחידת הורים' },
+    { image: master_bedroom2, category: 'master_bedroom', categoryName: 'יחידת הורים' },
+    { image: master_bedroom3, category: 'master_bedroom', categoryName: 'יחידת הורים' },
+    { image: master_bedroom4, category: 'master_bedroom', categoryName: 'יחידת הורים' },
+    { image: porch1, category: 'porch', categoryName: 'המרפסת שלנו' },
+    { image: porch2, category: 'porch', categoryName: 'המרפסת שלנו' },
+    { image: porch3, category: 'porch', categoryName: 'המרפסת שלנו' },
+    { image: porch4, category: 'porch', categoryName: 'המרפסת שלנו' },
+    { image: extra_room1, category: 'extra_room', categoryName: 'חדר נוסף' },
+    { image: extra_room2, category: 'extra_room', categoryName: 'חדר נוסף' },
   ], [])
 
   // ערך ראשוני קבוע - 12 תמונות ראשונות (ללא ערבוב) כדי למנוע hydration mismatch
   const initialImages = useMemo(() => baseImages.slice(0, 12), [baseImages])
-  const [allImages, setAllImages] = useState<PortfolioItem[]>(initialImages)
+  const [allImages, setAllImages] = useState<GalleryItem[]>(initialImages)
 
   // ערבוב אקראי רק בצד הלקוח אחרי hydration
   useEffect(() => {
@@ -118,12 +117,11 @@ const Portfolio = () => {
               {allImages.map((item, index) => (
                 <Col key={index} lg={4} md={6} sm={6} xs={12} className={`p-4 grid-item ${item.category}`}>
                   <div className="item-box">
-                    <GlightBox className="mfp-image" href={item.image.src} title={item.title}>
-                      <Image className="item-container img-fluid" src={item.image} alt={item.title} />
+                    <GlightBox className="mfp-image" href={item.image.src} title={item.categoryName}>
+                      <Image className="item-container img-fluid" src={item.image} alt={item.categoryName} />
                       <div className="item-mask">
                         <div className="item-caption">
                           <p className="text-dark mb-0">{item.categoryName}</p>
-                          <h6 className="text-dark mt-1 text-uppercase">{item.title}</h6>
                         </div>
                       </div>
                     </GlightBox>
@@ -138,4 +136,4 @@ const Portfolio = () => {
   )
 }
 
-export default Portfolio
+export default Gallery
