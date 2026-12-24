@@ -1,32 +1,10 @@
 import { MetadataRoute } from 'next'
 
-const TEMPLATE_DISALLOWS = [
-  '/dashboard/',
-  '/api/dashboard/',
-  '/admin/',
-  '/contact',
-  '/about',
-  '/service',
-  '/shop/',
-  '/blog/',
-  '/portfolio/',
-  '/home/',
-]
-
+// The old template paths are deliberately not disallowed: Google has to crawl them
+// to see the 301 redirects in next.config.ts and drop them from its index.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: TEMPLATE_DISALLOWS,
-      },
-      {
-        userAgent: 'Googlebot',
-        allow: '/',
-        disallow: TEMPLATE_DISALLOWS,
-      },
-    ],
+    rules: { userAgent: '*', allow: '/' },
     sitemap: 'https://mountain-view-dafna.co.il/sitemap.xml',
     host: 'https://mountain-view-dafna.co.il',
   }

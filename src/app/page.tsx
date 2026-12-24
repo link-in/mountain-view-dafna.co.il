@@ -8,7 +8,7 @@ import Contact from '@/components/home/Contact'
 import Features from '@/components/home/Features'
 import FloatingAvailability from '@/components/home/FloatingAvailability'
 import Hero from '@/components/home/Hero'
-import Portfolio from '@/components/home/Portfolio'
+import Gallery from '@/components/home/Gallery'
 import WhatsAppButton from '@/components/home/WhatsAppButton'
 import WazeButton from '@/components/home/WazeButton'
 import HotelStructuredDataServer from '@/components/home/HotelStructuredDataServer'
@@ -51,7 +51,7 @@ const Page = () => {
       </div>
       <Hero />
       <Features />
-      <Portfolio />
+      <Gallery />
       <ReviewsCarousel />
       <PriceSummary />
       <HouseRules />
