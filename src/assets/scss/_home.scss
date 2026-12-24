@@ -7,9 +7,8 @@
     background-size: cover;
     background-position: center center;
     // בנייד הסרטון ריבועי, כדי שכל הפריים ייראה בלי לגלול
-    aspect-ratio: 1;
-    max-height: 65vh;
-    max-height: 65svh;
+    height: min(100vw, 65vh);
+    height: min(100vw, 65svh);
     
     // הכהיה עדינה, כדי שהטקסט הלבן ייקרא מעל כל קטע בסרטון
     &::after {
@@ -120,8 +119,6 @@
 @media (min-width: 992px) {
     // נמוך מעט מהחלון, כדי שיראו שיש המשך לדף
     .bg-image-slider {
-        aspect-ratio: auto;
-        max-height: none;
         min-height: 440px;
         height: calc(100vh - 60px);
         height: calc(100svh - 60px);
