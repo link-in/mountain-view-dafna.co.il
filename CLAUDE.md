@@ -24,7 +24,7 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 ## Commands
 - `npm run dev`: dev server on port 3000
 - `npm run build`: production build (the main correctness check)
-- `npm test`: unit tests with Node's built-in runner (Node 22.18+, no dependency). So far they cover only the calendar date selection, `src/lib/booking/calendarSelection.ts`
+- `npm test`: unit tests with Node's built-in runner (Node 22.18+, no dependency). They cover the calendar date selection, recording a paid booking in Beds24, and the owner alert
 - `npm run format`: prettier
 
 ## Layout
@@ -43,7 +43,8 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 1. The guest picks dates → `availability` (calendar prices + `minStay`) + `calculate-price` (quote)
 2. `payment/init` re-computes the amount on the server with `quoteStay()`; a mismatch with the browser's `totalPrice` (> ₪0.5) returns 409 `price_changed` with the new price. It then inserts a `pending_bookings` row (`status: pending`), creates a Cardcom LowProfile, and returns `paymentUrl` (full-page redirect)
 3. Cardcom → `POST /api/cardcom/webhook` (lookup by `cardcom_low_profile_id`). The webhook verifies via `GetLpResult` (server-to-server, without trusting the payload), is idempotent on the transaction id, and then runs:
-   Invoice4U receipt (emailed to the guest and the owner) → Beds24 booking create → WhatsApp notifications
+   Invoice4U receipt (emailed to the guest and the owner) → Beds24 booking create → WhatsApp notifications.
+   The Beds24 step is `src/lib/beds24/createPaidBooking.ts`: up to 3 attempts, and after an unclear reply (timeout, 5xx) it looks the booking up before sending again, because Beds24 has no idempotency key. If it still fails, the row becomes `paid_beds24_error` and the owner gets a WhatsApp alert. Never send this POST through a path that repeats it on 502
 4. Every stage is logged with `logPaymentEvent()` to `payment_audit_logs`. Keep this convention when adding steps.
 
 ## Pricing (owner decision 17.12.2026, details in `docs/PRICING.md`)

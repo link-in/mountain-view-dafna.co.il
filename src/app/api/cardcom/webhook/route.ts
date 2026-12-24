@@ -3,11 +3,15 @@ import { getLowProfileResult } from '@/lib/cardcom/client'
 import { processSuccessfulPayment } from '@/lib/invoice4u/client'
 import { logPaymentEvent } from '@/lib/payment-audit/logPaymentEvent'
 import { createAdminClient } from '@/lib/supabase/server'
+import { createPaidBooking, type FailureReason } from '@/lib/beds24/createPaidBooking'
 import { fetchWithTokenRefresh } from '@/lib/beds24/tokenManager'
+import { buildUnrecordedBookingMessage, sendOwnerAlert } from '@/lib/booking/unrecordedBookingAlert'
 import { sendWhatsAppMessage } from '@/lib/whatsapp'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
+// Leaves time to wait for the Beds24 quota (it resets every 5 minutes) and still alert the owner.
+export const maxDuration = 300
 
 const DEFAULT_BASE_URL = 'https://api.beds24.com/v2'
 const getBaseUrl = () => process.env.BEDS24_API_BASE_URL ?? DEFAULT_BASE_URL
@@ -212,6 +216,42 @@ export async function POST(request: Request) {
   const guest = pending.guest_data as Record<string, unknown>
   const propertyId = process.env.BEDS24_PROPERTY_ID
   const roomId = process.env.BEDS24_ROOM_ID
+  const txId = lpResult.TranzactionId ?? 'N/A'
+  const authNum = lpResult.TranzactionInfo?.AuthNum ?? ''
+  const amountShekels = pending.amount_agorot / 100
+
+  /** The guest has paid but there is no confirmed booking: mark it and tell the owner. */
+  const reportUnrecordedBooking = async (reason: FailureReason, mayExist: boolean) => {
+    const { error: statusError } = await supabase
+      .from('pending_bookings')
+      .update({ status: 'paid_beds24_error' })
+      .eq('cardcom_low_profile_id', lowProfileId)
+    if (statusError) {
+      console.error('❌ [Cardcom Webhook] Could not mark paid_beds24_error:', statusError.message)
+    }
+
+    const ownerPhone = (process.env.OWNER_WHATSAPP_NUMBER || process.env.OWNER_PHONE_NUMBER || '').trim()
+    const alert = ownerPhone
+      ? await sendOwnerAlert(
+          ownerPhone,
+          buildUnrecordedBookingMessage({ guest, amountShekels, transactionId: String(txId), reason, mayExist }),
+          sendWhatsAppMessage,
+        )
+      : { sent: false, error: 'OWNER_WHATSAPP_NUMBER is not set' }
+
+    if (!alert.sent) console.error('❌ [Cardcom Webhook] Owner alert was not sent:', alert.error)
+    await logPaymentEvent({
+      uniquePaymentId: pending.unique_payment_id,
+      lowProfileId,
+      stage: alert.sent ? 'owner_alert_sent' : 'owner_alert_failed',
+      status: alert.sent ? 'success' : 'error',
+      message: alert.sent
+        ? 'Owner alerted that a paid booking was not recorded in Beds24'
+        : (alert.error ?? 'WhatsApp alert to the owner failed'),
+      data: { reason, mayExist },
+      supabase,
+    })
+  }
 
   if (!propertyId || !roomId) {
     console.error('❌ [Cardcom Webhook] Missing Beds24 configuration')
@@ -227,12 +267,9 @@ export async function POST(request: Request) {
       },
       supabase,
     })
+    await reportUnrecordedBooking('not_configured', false)
     return NextResponse.json({ received: true }, { status: 200 })
   }
-
-  const txId = lpResult.TranzactionId ?? 'N/A'
-  const authNum = lpResult.TranzactionInfo?.AuthNum ?? ''
-  const amountShekels = pending.amount_agorot / 100
 
   if (process.env.INVOICE4U_SKIP === 'true') {
     console.log('⏭️  [Invoice4U] Skipped — INVOICE4U_SKIP=true (test/dev mode)')
@@ -351,84 +388,76 @@ export async function POST(request: Request) {
     ],
   }
 
-  try {
-    const response = await fetchWithTokenRefresh(`${getBaseUrl()}/bookings`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify([beds24Booking]),
-    })
-
-    if (!response.ok) {
-      const details = await response.text()
-      console.error('❌ [Cardcom Webhook] Beds24 booking failed after payment:', details)
-      await supabase
-        .from('pending_bookings')
-        .update({ status: 'paid_beds24_error' })
-        .eq('cardcom_low_profile_id', lowProfileId)
+  const result = await createPaidBooking(beds24Booking, {
+    baseUrl: getBaseUrl(),
+    request: (url, init) => fetchWithTokenRefresh(url, init, { retryOn502: init.method !== 'POST' }),
+    // The unique part of the notes above. It finds this booking again after an unclear reply.
+    marker: `txId=${txId},`,
+    onAttemptFailed: async ({ attempt, step, details }) => {
+      console.error(`❌ [Cardcom Webhook] Beds24 ${step} failed (attempt ${attempt}):`, details)
       await logPaymentEvent({
         uniquePaymentId: pending.unique_payment_id,
         lowProfileId,
-        stage: 'beds24_booking_failed',
-        status: 'error',
-        message: `Beds24 HTTP error ${response.status}`,
-        data: { details },
+        stage: step === 'create' ? 'beds24_booking_attempt_failed' : 'beds24_lookup_failed',
+        status: 'warning',
+        message: `Beds24 ${step} failed on attempt ${attempt}`,
+        data: { attempt, details },
         supabase,
       })
-      return NextResponse.json({ received: true }, { status: 200 })
-    }
+    },
+  })
 
-    const beds24Data = await response.json()
-    const bookingId =
-      Array.isArray(beds24Data) && beds24Data[0]?.new?.id
-        ? String(beds24Data[0].new.id)
-        : Array.isArray(beds24Data) && beds24Data[0]?.bookingId
-          ? String(beds24Data[0].bookingId)
-          : 'N/A'
-
-    console.log('✅ [Cardcom Webhook] Beds24 booking created:', bookingId)
+  if (!result.ok) {
+    console.error('❌ [Cardcom Webhook] Beds24 booking failed after payment:', result.details)
     await logPaymentEvent({
       uniquePaymentId: pending.unique_payment_id,
       lowProfileId,
-      stage: 'beds24_booking_created',
-      status: 'success',
-      message: 'Beds24 booking created after successful payment',
-      data: {
-        bookingId,
-        amount: amountShekels,
-        checkIn: String(guest.checkIn || ''),
-        checkOut: String(guest.checkOut || ''),
-      },
-      supabase,
-    })
-
-    await supabase
-      .from('pending_bookings')
-      .update({ beds24_booking_id: bookingId })
-      .eq('cardcom_low_profile_id', lowProfileId)
-
-    sendWhatsAppNotifications(guest, bookingId, pending.amount_agorot).catch((err) => {
-      console.error('❌ [Cardcom Webhook] WhatsApp error:', err)
-    })
-    await logPaymentEvent({
-      uniquePaymentId: pending.unique_payment_id,
-      lowProfileId,
-      stage: 'whatsapp_dispatch_queued',
-      status: 'info',
-      message: 'WhatsApp notifications queued after Beds24 booking creation',
-      data: { bookingId },
-      supabase,
-    })
-  } catch (err) {
-    console.error('❌ [Cardcom Webhook] Beds24 error:', err)
-    await logPaymentEvent({
-      uniquePaymentId: pending.unique_payment_id,
-      lowProfileId,
-      stage: 'beds24_unexpected_error',
+      stage: 'beds24_booking_failed',
       status: 'error',
-      message: err instanceof Error ? err.message : String(err),
+      message: `Paid booking was not recorded in Beds24 (${result.reason})`,
+      data: { details: result.details, attempts: result.attempts, mayExist: result.mayExist },
       supabase,
     })
+    await reportUnrecordedBooking(result.reason, result.mayExist)
+    return NextResponse.json({ received: true }, { status: 200 })
   }
+
+  const { bookingId } = result
+  console.log('✅ [Cardcom Webhook] Beds24 booking created:', bookingId)
+  await logPaymentEvent({
+    uniquePaymentId: pending.unique_payment_id,
+    lowProfileId,
+    stage: 'beds24_booking_created',
+    status: 'success',
+    message: 'Beds24 booking created after successful payment',
+    data: {
+      bookingId,
+      amount: amountShekels,
+      checkIn: String(guest.checkIn || ''),
+      checkOut: String(guest.checkOut || ''),
+      attempts: result.attempts,
+      foundExisting: result.foundExisting,
+    },
+    supabase,
+  })
+
+  await supabase
+    .from('pending_bookings')
+    .update({ beds24_booking_id: bookingId })
+    .eq('cardcom_low_profile_id', lowProfileId)
+
+  sendWhatsAppNotifications(guest, bookingId, pending.amount_agorot).catch((err) => {
+    console.error('❌ [Cardcom Webhook] WhatsApp error:', err)
+  })
+  await logPaymentEvent({
+    uniquePaymentId: pending.unique_payment_id,
+    lowProfileId,
+    stage: 'whatsapp_dispatch_queued',
+    status: 'info',
+    message: 'WhatsApp notifications queued after Beds24 booking creation',
+    data: { bookingId },
+    supabase,
+  })
 
   return NextResponse.json({ received: true }, { status: 200 })
 }

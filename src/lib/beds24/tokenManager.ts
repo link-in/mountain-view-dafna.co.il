@@ -76,6 +76,7 @@ class Beds24TokenManager {
           accept: 'application/json',
           refreshToken: this.tokenData.refreshToken,
         },
+        signal: AbortSignal.timeout(10_000),
       })
 
       if (!response.ok) {
@@ -162,15 +163,21 @@ export const tokenManager = new Beds24TokenManager()
 
 /**
  * Fetch a Beds24 API URL with the token header set, refreshing the token once on 401/502.
+ * Pass `retryOn502: false` for a request that must not run twice: after a 502, Beds24 may have
+ * carried it out already.
  */
-export async function fetchWithTokenRefresh(url: string, options: RequestInit = {}): Promise<Response> {
+export async function fetchWithTokenRefresh(
+  url: string,
+  options: RequestInit = {},
+  { retryOn502 = true }: { retryOn502?: boolean } = {},
+): Promise<Response> {
   const headers = new Headers(options.headers)
   headers.set('token', await tokenManager.getAccessToken())
   headers.set('accept', 'application/json')
 
   let response = await fetch(url, { ...options, headers })
 
-  if (response.status === 401 || response.status === 502) {
+  if (response.status === 401 || (response.status === 502 && retryOn502)) {
     console.log(`[Beds24] Got ${response.status}, refreshing token...`)
     headers.set('token', await tokenManager.forceRefresh())
     response = await fetch(url, { ...options, headers })

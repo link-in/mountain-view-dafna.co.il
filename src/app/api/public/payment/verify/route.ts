@@ -53,7 +53,7 @@ export async function GET(request: Request) {
     }
 
     // Booking has been processed by the webhook
-    if (data.status === 'paid' || data.status === 'failed' || data.status === 'pending_charge') {
+    if (['paid', 'paid_beds24_error', 'failed', 'pending_charge'].includes(data.status)) {
       pending = data
       break
     }
@@ -81,16 +81,20 @@ export async function GET(request: Request) {
   }
 
   // Already confirmed (idempotent re-visit)
-  if (pending.status === 'paid') {
+  if (pending.status === 'paid' || pending.status === 'paid_beds24_error') {
     const guest = pending.guest_data as Record<string, unknown>
+    // The money was taken, so never report an error here. Without a booking id, the webhook is
+    // still recording the booking in Beds24, or the owner was alerted to record it by hand.
+    const bookingPending = !pending.beds24_booking_id
     return NextResponse.json({
       success: true,
-      bookingId: pending.beds24_booking_id ?? 'N/A',
+      bookingPending,
+      bookingId: pending.beds24_booking_id ?? '',
       guestName: `${String(guest.firstName ?? '')} ${String(guest.lastName ?? '')}`.trim(),
       checkIn: guest.checkIn,
       checkOut: guest.checkOut,
       amountPaid: pending.amount_agorot / 100,
-      message: 'ההזמנה אושרה ותשלום בוצע בהצלחה!',
+      message: bookingPending ? 'התשלום התקבל, וההזמנה בטיפול.' : 'ההזמנה אושרה ותשלום בוצע בהצלחה!',
     })
   }
 

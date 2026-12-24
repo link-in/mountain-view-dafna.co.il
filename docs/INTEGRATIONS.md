@@ -13,6 +13,7 @@
      ```
   3. מעדכנים את `BEDS24_REFRESH_TOKEN` ב-Vercel וב-`.env.local`, ועושים Redeploy.
 - **Webhook:** ב-Beds24 → Settings → Notifications → Webhooks מגדירים את הכתובת `https://mountain-view-dafna.co.il/api/webhook` (JSON). ה-webhook מקבל הזמנות מכל הערוצים (Airbnb, Booking ועוד) ושולח וואטסאפ לאורח ולבעלים. הוא מטפל גם ב-payload עם עטיפת `booking` וגם בלעדיה. הזמנות של נכסים אחרים בחשבון Beds24 (נכסים לשעבר של Hostly) מתועדות בלוג ולא מטופלות.
+- **הזמנה ששולמה ולא נרשמה:** האתר מנסה עד 3 פעמים. אם המכסה נגמרה הוא מחכה שתתאפס (עד כ-3 דקות). אחרי תשובה לא ברורה הוא קודם בודק אם ההזמנה כבר קיימת, כדי לא לרשום אותה פעמיים. אם זה נכשל, הבעלים מקבל וואטסאפ עם פרטי האורח, והשורה ב-`pending_bookings` מסומנת `paid_beds24_error`.
 - **מזהים:** נכס `306559`, חדר `638851` (`BEDS24_PROPERTY_ID`, `BEDS24_ROOM_ID`).
 - **תמחור:** ראו [PRICING.md](PRICING.md).
 
