@@ -1,5 +1,5 @@
 {
-  "name": "joognu_next",
+  "name": "mountain-view-dafna",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -19,7 +19,6 @@
     "googleapis": "^171.4.0",
     "imagesloaded": "^5.0.0",
     "isotope-layout": "^3.0.6",
-    "lucide-react": "^0.562.0",
     "next": "^16.0.8",
     "react": "19.2.0",
     "react-bootstrap": "2.10.10",
