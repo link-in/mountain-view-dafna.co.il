@@ -236,6 +236,8 @@ export async function processSuccessfulPayment(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+    // The Beds24 booking waits for this call, so it must not hang.
+    signal: AbortSignal.timeout(30_000),
   })
 
   if (!response.ok) {

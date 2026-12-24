@@ -5,6 +5,8 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 
 interface BookingResult {
+  /** Paid, but the booking has no Beds24 number yet. */
+  bookingPending?: boolean
   bookingId: string
   guestName: string
   checkIn: string
@@ -146,7 +148,7 @@ function SuccessView({ result }: { result: BookingResult }) {
         color: '#2e7d32',
         marginBottom: '8px',
       }}>
-        ההזמנה אושרה!
+        {result.bookingPending ? 'התשלום התקבל!' : 'ההזמנה אושרה!'}
       </h1>
 
       <p style={{ color: '#666', fontSize: '1.05rem', marginBottom: '28px' }}>
@@ -162,7 +164,7 @@ function SuccessView({ result }: { result: BookingResult }) {
         textAlign: 'right',
         direction: 'rtl',
       }}>
-        <DetailRow label="מספר הזמנה" value={result.bookingId} highlight />
+        <DetailRow label="מספר הזמנה" value={result.bookingPending ? 'בטיפול' : result.bookingId} highlight />
         <DetailRow label="תאריך כניסה" value={formatDate(result.checkIn)} />
         <DetailRow label="תאריך יציאה" value={formatDate(result.checkOut)} />
         <DetailRow label="סכום ששולם" value={`₪${Number(result.amountPaid).toLocaleString()}`} highlight />
@@ -177,7 +179,9 @@ function SuccessView({ result }: { result: BookingResult }) {
         color: '#6d4c00',
         marginBottom: '28px',
       }}>
-        📱 הודעת WhatsApp עם פרטי ההזמנה נשלחה לטלפון שלך.
+        {result.bookingPending
+          ? '📱 ההזמנה בתהליך רישום. אישור עם מספר ההזמנה יישלח אליך, ואין צורך לשלם שוב.'
+          : '📱 הודעת WhatsApp עם פרטי ההזמנה נשלחה לטלפון שלך.'}
       </p>
 
       <Link
