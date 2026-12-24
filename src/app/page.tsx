@@ -51,8 +51,8 @@ const Page = () => {
       <Hero />
       <Features />
       <Portfolio />
-      <PriceSummary />
       <ReviewsCarousel />
+      <PriceSummary />
       <Attractions />
       <Restaurants />
       <SecretTrails />
