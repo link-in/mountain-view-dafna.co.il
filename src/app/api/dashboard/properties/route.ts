@@ -11,6 +11,13 @@ const getBaseUrl = () => process.env.BEDS24_API_BASE_URL ?? DEFAULT_BASE_URL
 
 export async function GET() {
   const session = await getServerSession(authOptions)
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  // The demo password is public, so demo users never reach the real Beds24 account
+  if (session.user.isDemo) {
+    return NextResponse.json({ error: 'Not available in demo mode' }, { status: 403 })
+  }
 
   const url = new URL(`${getBaseUrl()}/properties`)
 

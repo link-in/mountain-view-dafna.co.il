@@ -29,7 +29,7 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 
 ## Layout
 - `src/app/page.tsx`: homepage, built from `src/components/home/*`
-- `src/app/api/public/*`: public API (`availability`, `calculate-price`, `booking`, `payment/init`, `payment/verify`)
+- `src/app/api/public/*`: public API (`availability`, `calculate-price`, `payment/init`, `payment/verify`)
 - `src/app/api/cardcom/webhook/route.ts`: **the real payment webhook** (see flow below)
 - `src/app/api/webhook/route.ts`: Beds24 webhook (bookings from other channels) → WhatsApp to the guest and the owner. The payload may or may not have a `booking` wrapper
 - `src/app/dashboard/*`, `src/app/admin/*`: owner dashboard and admin panel

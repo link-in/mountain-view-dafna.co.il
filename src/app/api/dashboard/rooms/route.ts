@@ -123,6 +123,13 @@ const extractRowPrice = (row: unknown) => {
 
 export async function GET() {
   const session = await getServerSession(authOptions)
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  // The demo password is public, so demo users never reach the real Beds24 account
+  if (session.user.isDemo) {
+    return NextResponse.json({ error: 'Not available in demo mode' }, { status: 403 })
+  }
   const propertyId = session?.user?.propertyId ?? process.env.BEDS24_PROPERTY_ID
   const roomId = session?.user?.roomId ?? process.env.BEDS24_ROOM_ID
   const includeAvailability = process.env.BEDS24_INCLUDE_AVAILABILITY
@@ -258,6 +265,13 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions)
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  // The demo password is public, so demo users never reach the real Beds24 account
+  if (session.user.isDemo) {
+    return NextResponse.json({ error: 'Not available in demo mode' }, { status: 403 })
+  }
   const propertyId = session?.user?.propertyId ?? process.env.BEDS24_PROPERTY_ID
   const defaultRoomId = session?.user?.roomId ?? process.env.BEDS24_ROOM_ID
 
