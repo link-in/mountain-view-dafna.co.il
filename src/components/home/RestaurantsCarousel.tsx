@@ -4,6 +4,8 @@ import React, { useRef, useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import { Container } from 'react-bootstrap'
 import { Icon } from '@iconify/react'
+import CarouselArrows from './CarouselArrows'
+import { dirOf, type Locale } from '@/lib/i18n'
 
 interface Restaurant {
   id: number
@@ -12,6 +14,7 @@ interface Restaurant {
   image: string
   description: string
   wazeQuery: string
+  en: { title: string; distance: string; description: string }
 }
 
 // רשימת מסעדות עם תיאורים ארוכים יותר
@@ -22,7 +25,12 @@ const restaurants: Restaurant[] = [
     distance: "7 דק' נסיעה", 
     image: "/photos/simanei_derech.jpg",
     description: "עגלת קפה וסנדוויצ'ים מעולה בכפר סאלד. האווירה רגועה, הנוף פתוח והאוכל טרי ואיכותי. המלצה חמה שלנו לארוחת בוקר או קפה של אמצע היום - הרבה יותר מוצלח מבתי הקפה הסטנדרטיים באזור.",
-    wazeQuery: "סימני%20דרך%20כפר%20סאלד"
+    wazeQuery: "סימני%20דרך%20כפר%20סאלד",
+    en: {
+      title: 'Simanei Derech, Kfar Szold',
+      distance: '7 min by car',
+      description: 'An excellent coffee and sandwich cart in Kfar Szold, with a relaxed feel, open views and fresh, quality food. Our warm recommendation for breakfast or a midday coffee.',
+    },
   },
   { 
     id: 2, 
@@ -30,7 +38,12 @@ const restaurants: Restaurant[] = [
     distance: "5 דק' נסיעה", 
     image: "/photos/la_luna.jpg",
     description: "מסעדה איטלקית נהדרת ופיצה מעולה בקיבוץ הגושרים. מקום עם אווירה טובה שמתאים מאוד לערב זוגי או משפחתי. המנות נדיבות והשירות חם.",
-    wazeQuery: "לה%20לונה%20הגושרים"
+    wazeQuery: "לה%20לונה%20הגושרים",
+    en: {
+      title: 'La Luna, HaGoshrim',
+      distance: '5 min by car',
+      description: 'A lovely Italian restaurant with excellent pizza in Kibbutz HaGoshrim. Good atmosphere for an evening as a couple or with the family, generous portions and warm service.',
+    },
   },
   { 
     id: 3, 
@@ -38,7 +51,12 @@ const restaurants: Restaurant[] = [
     distance: "8 דק' נסיעה", 
     image: "/photos/collective.jpg",
     description: "בר יין עם שיק תל אביבי בלב קיבוץ עמיר. מציע מבחר יינות מצוין לצד אוכל איכותי ומנות קטנות וטעימות. מושלם למי שמחפש בילוי לילי ברמה גבוהה.",
-    wazeQuery: "קולקטיב%20עמיר"
+    wazeQuery: "קולקטיב%20עמיר",
+    en: {
+      title: 'Collective, Amir',
+      distance: '8 min by car',
+      description: 'A wine bar with Tel Aviv style in the heart of Kibbutz Amir. A great choice of wines with quality food and tasty small plates. Perfect for a special night out.',
+    },
   },
   { 
     id: 4, 
@@ -46,7 +64,12 @@ const restaurants: Restaurant[] = [
     distance: "במרחק הליכה", 
     image: "/photos/shiri_pasta.jpg",
     description: "פסטה טרייה בעבודת יד המוגשת ברחבת הכלבו בתוך קיבוץ דפנה. חוויה קולינרית פשוטה, טעימה ואותנטית ממש ליד הבית. מתאים מאוד לארוחת צהריים משפחתית.",
-    wazeQuery: "שירי%20פסטה%20דפנה"
+    wazeQuery: "שירי%20פסטה%20דפנה",
+    en: {
+      title: 'Shiri Pasta, Dafna',
+      distance: 'Walking distance',
+      description: 'Fresh handmade pasta served by the general store in Kibbutz Dafna. Simple, tasty and authentic, right next to home. Great for a family lunch.',
+    },
   },
   { 
     id: 5, 
@@ -54,7 +77,12 @@ const restaurants: Restaurant[] = [
     distance: "5 דק' נסיעה", 
     image: "/photos/darma.png",
     description: "הפאב המקומי בהגושרים. יש כאן שולחן סנוקר, אוכל טוב, ולעיתים קרובות הופעות חיות ומסיבות. מקום עם וייב גלילי צעיר ותוסס.",
-    wazeQuery: "דארמה%20הגושרים"
+    wazeQuery: "דארמה%20הגושרים",
+    en: {
+      title: 'Darma, HaGoshrim',
+      distance: '5 min by car',
+      description: 'The local pub in HaGoshrim, with a snooker table, good food and often live music and parties. Young, lively Galilee vibes.',
+    },
   },
   { 
     id: 6, 
@@ -62,7 +90,12 @@ const restaurants: Restaurant[] = [
     distance: "8 דק' נסיעה", 
     image: "/photos/lulu.jpg",
     description: "מסעדה איטלקית איכותית בקיבוץ עמיר הפתוחה גם בשבת. המקום ידוע ברמה קולינרית גבוהה ושירות מצוין. מחירים גבוהים יחסית אבל התמורה שווה את זה.",
-    wazeQuery: "מסעדת%20לולו%20עמיר"
+    wazeQuery: "מסעדת%20לולו%20עמיר",
+    en: {
+      title: 'Lulu Kibbutzteria, Amir',
+      distance: '8 min by car',
+      description: 'A quality Italian restaurant in Kibbutz Amir that is also open on Saturdays. Known for its high standard of cooking and excellent service. Prices are on the high side, and worth it.',
+    },
   },
   { 
     id: 7, 
@@ -70,21 +103,37 @@ const restaurants: Restaurant[] = [
     distance: "5 דק' נסיעה", 
     image: "/photos/cafe_philosopher.jpg",
     description: "בית קפה ייחודי עם אווירה של פעם, מוזיקה מתקליטים וסנדוויצ'ים מעולים. המקום המושלם לעצור בו למנוחה וליהנות מהרגע.",
-    wazeQuery: "קפה%20פילוסוף%20הגושרים"
+    wazeQuery: "קפה%20פילוסוף%20הגושרים",
+    en: {
+      title: 'Cafe Philosopher, HaGoshrim',
+      distance: '5 min by car',
+      description: 'A one-of-a-kind cafe with an old-time feel, music from vinyl records and excellent sandwiches. The perfect place to stop, rest and enjoy the moment.',
+    },
   }
 ]
 
-const RestaurantsCarousel = () => {
+const TEXT = {
+  he: {
+    title: 'מסעדות באזור',
+    lead: 'מגוון רחב של מסעדות ובתי קפה בקרבת היחידה',
+    close: 'סגור',
+    fromUnit: (distance: string) => `${distance} מהיחידה`,
+    navigate: 'נווט ב-Waze',
+  },
+  en: {
+    title: 'Restaurants nearby',
+    lead: 'A good choice of restaurants and cafes close to the apartment',
+    close: 'Close',
+    fromUnit: (distance: string) => `${distance} from the apartment`,
+    navigate: 'Navigate with Waze',
+  },
+}
+
+const RestaurantsCarousel = ({ locale }: { locale: Locale }) => {
+  const text = TEXT[locale]
+  const items = locale === 'he' ? restaurants : restaurants.map((item) => ({ ...item, ...item.en }))
   const scrollRef = useRef<HTMLDivElement>(null)
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null)
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const { scrollLeft, clientWidth } = scrollRef.current
-      const scrollTo = direction === 'left' ? scrollLeft - clientWidth / 2 : scrollLeft + clientWidth / 2
-      scrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' })
-    }
-  }
 
   const openModal = (restaurant: Restaurant) => {
     setSelectedRestaurant(restaurant)
@@ -123,64 +172,11 @@ const RestaurantsCarousel = () => {
       <Container>
         <div className="section-head">
           <div>
-            <h2 className="section-title">מסעדות באזור</h2>
-            <p className="section-lead">
-              מגוון רחב של מסעדות ובתי קפה בקרבת היחידה
-            </p>
+            <h2 className="section-title">{text.title}</h2>
+            <p className="section-lead">{text.lead}</p>
           </div>
           
-          {/* כפתורי ניווט למחשב */}
-          <div 
-            style={{
-              gap: '8px',
-            }}
-            className="d-none d-md-flex"
-          >
-            <button 
-              onClick={() => scroll('left')} 
-              style={{
-                padding: '12px',
-                borderRadius: '50%',
-                border: '1px solid #e5e7eb',
-                background: 'white',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#f3f4f6'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'white'
-              }}
-            >
-              <Icon icon="mdi:chevron-right" style={{ fontSize: '20px', color: '#374151' }} />
-            </button>
-            <button 
-              onClick={() => scroll('right')} 
-              style={{
-                padding: '12px',
-                borderRadius: '50%',
-                border: '1px solid #e5e7eb',
-                background: 'white',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#f3f4f6'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'white'
-              }}
-            >
-              <Icon icon="mdi:chevron-left" style={{ fontSize: '20px', color: '#374151' }} />
-            </button>
-          </div>
+          <CarouselArrows target={scrollRef} locale={locale} />
         </div>
 
         {/* הקרוסלה */}
@@ -198,7 +194,7 @@ const RestaurantsCarousel = () => {
           }}
           className="restaurants-carousel"
         >
-          {restaurants.map((item) => (
+          {items.map((item) => (
             <div 
               key={item.id}
               onClick={() => openModal(item)}
@@ -259,7 +255,7 @@ const RestaurantsCarousel = () => {
                   right: 0,
                   padding: '24px',
                   color: 'white',
-                  textAlign: 'right',
+                  textAlign: 'start',
                 }}
               >
                 <span 
@@ -333,7 +329,7 @@ const RestaurantsCarousel = () => {
               display: 'flex',
               flexDirection: 'column',
               animation: 'slideInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-              direction: 'rtl',
+              direction: dirOf(locale),
             }}
           >
             {/* כפתור סגירה */}
@@ -342,7 +338,7 @@ const RestaurantsCarousel = () => {
               style={{
                 position: 'absolute',
                 top: '16px',
-                left: '16px',
+                insetInlineEnd: '16px',
                 width: '40px',
                 height: '40px',
                 borderRadius: '50%',
@@ -364,7 +360,7 @@ const RestaurantsCarousel = () => {
                 e.currentTarget.style.background = 'rgba(255, 255, 255, 0.9)'
                 e.currentTarget.style.transform = 'scale(1)'
               }}
-              aria-label="סגור"
+              aria-label={text.close}
             >
               <Icon icon="mdi:close" style={{ fontSize: '24px', color: '#374151' }} />
             </button>
@@ -427,7 +423,7 @@ const RestaurantsCarousel = () => {
                     fontWeight: '500',
                   }}
                 >
-                  {selectedRestaurant.distance} מהיחידה
+                  {text.fromUnit(selectedRestaurant.distance)}
                 </span>
               </div>
 
@@ -475,7 +471,7 @@ const RestaurantsCarousel = () => {
                 }}
               >
                 <Icon icon="mdi:waze" style={{ fontSize: '24px' }} />
-                <span>נווט ב-Waze</span>
+                <span>{text.navigate}</span>
               </button>
             </div>
           </div>

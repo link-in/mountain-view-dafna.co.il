@@ -4,7 +4,10 @@ import React, { useRef, useState, useEffect } from 'react'
 import { Container } from 'react-bootstrap'
 import MdiIcon from './MdiIcon'
 import { Icon } from '@iconify/react'
+import CarouselArrows from './CarouselArrows'
 import { reviews as staticReviews, Review } from '@/data/reviews'
+import { reviewInEnglish } from '@/data/reviewsEn'
+import type { Locale } from '@/lib/i18n'
 import { property } from '@/lib/property'
 
 const AirbnbLogo = () => (
@@ -74,7 +77,27 @@ const ReviewAvatar = ({ name, image }: { name: string; image: string }) => {
   )
 }
 
-const ReviewsCarousel = () => {
+const TEXT = {
+  he: {
+    title: 'ביקורות אורחים',
+    lead: 'מילים אמיתיות מאנשים שהתארחו אצלנו וחזרו הביתה עם חיוך.',
+    outOf: 'מתוך 5 ב-Airbnb',
+    hosts: 'תגובת המארחים:',
+  },
+  en: {
+    title: 'Guest reviews',
+    lead: 'Real words from people who stayed with us and went home smiling.',
+    outOf: 'out of 5 on Airbnb',
+    hosts: 'Reply from the hosts:',
+  },
+}
+
+const HEBREW = /[\u0590-\u05FF]/
+/** A guest's text that is still in Hebrew on the English page keeps its own direction. */
+const textDirection = (text: string) => (HEBREW.test(text) ? 'rtl' : 'ltr')
+
+const ReviewsCarousel = ({ locale }: { locale: Locale }) => {
+  const text = TEXT[locale]
   const scrollRef = useRef<HTMLDivElement>(null)
   const [reviews, setReviews] = useState<Review[]>(staticReviews)
   const [loading, setLoading] = useState(true)
@@ -111,14 +134,6 @@ const ReviewsCarousel = () => {
     fetchReviews()
   }, [])
 
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const { scrollLeft, clientWidth } = scrollRef.current
-      const scrollTo = direction === 'left' ? scrollLeft - clientWidth / 1.2 : scrollLeft + clientWidth / 1.2
-      scrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' })
-    }
-  }
-
   const renderStars = (rating: number) => {
     return Array.from({ length: 5 }, (_, index) => (
       <Icon
@@ -135,6 +150,8 @@ const ReviewsCarousel = () => {
     // The component will update when API data loads
   }
 
+  const shown: (Review & { translated?: boolean })[] = locale === 'he' ? reviews : reviews.map(reviewInEnglish)
+
   return (
     <section className="home-section bg-white">
       <Container>
@@ -142,72 +159,18 @@ const ReviewsCarousel = () => {
           <div>
             <h2 className="section-title with-icon">
               <MdiIcon name="quote" size={32} />
-              ביקורות אורחים
+              {text.title}
             </h2>
-            <p className="section-lead">מילים אמיתיות מאנשים שהתארחו אצלנו וחזרו הביתה עם חיוך.</p>
+            <p className="section-lead">{text.lead}</p>
             <a className="guest-rating" href={property.airbnbUrl} target="_blank" rel="noopener noreferrer">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
               </svg>
-              <strong>{property.airbnbRating}</strong> מתוך 5 ב-Airbnb
+              <strong>{property.airbnbRating}</strong> {text.outOf}
             </a>
           </div>
 
-          <div
-            style={{
-              gap: '8px',
-            }}
-            className="d-none d-md-flex"
-          >
-            <button
-              onClick={() => scroll('left')}
-              style={{
-                padding: '12px',
-                borderRadius: '50%',
-                border: '1px solid #e5e7eb',
-                background: 'white',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 6px 14px rgba(15, 23, 42, 0.08)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#f8fafc'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'white'
-              }}
-              aria-label="גלול ימינה"
-            >
-              <Icon icon="mdi:chevron-right" style={{ fontSize: '20px', color: '#374151' }} />
-            </button>
-            <button
-              onClick={() => scroll('right')}
-              style={{
-                padding: '12px',
-                borderRadius: '50%',
-                border: '1px solid #e5e7eb',
-                background: 'white',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 6px 14px rgba(15, 23, 42, 0.08)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#f8fafc'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'white'
-              }}
-              aria-label="גלול שמאלה"
-            >
-              <Icon icon="mdi:chevron-left" style={{ fontSize: '20px', color: '#374151' }} />
-            </button>
-          </div>
+          <CarouselArrows target={scrollRef} locale={locale} />
         </div>
 
         <div
@@ -224,7 +187,7 @@ const ReviewsCarousel = () => {
           }}
           className="reviews-carousel"
         >
-          {reviews.map((review) => (
+          {shown.map((review) => (
             <div
               key={review.id}
               style={{
@@ -285,6 +248,7 @@ const ReviewsCarousel = () => {
               <div style={{ display: 'flex', gap: '4px', marginBottom: '12px' }}>{renderStars(review.rating)}</div>
 
               <p
+                dir={locale === 'he' ? undefined : textDirection(review.comment)}
                 style={{
                   fontSize: '15px',
                   color: '#4b5563',
@@ -307,7 +271,7 @@ const ReviewsCarousel = () => {
                     lineHeight: '1.6',
                   }}
                 >
-                  תגובת המארחים: {review.hostResponse}
+                  {text.hosts} {review.hostResponse}
                 </div>
               )}
 
@@ -322,7 +286,10 @@ const ReviewsCarousel = () => {
                   paddingTop: '12px',
                 }}
               >
-                <span>{review.date}</span>
+                <span>
+                  {review.date}
+                  {review.translated && <span style={{ display: 'block' }}>Translated from Hebrew</span>}
+                </span>
                 <span
                   style={{
                     background: 'rgba(13, 148, 136, 0.12)',

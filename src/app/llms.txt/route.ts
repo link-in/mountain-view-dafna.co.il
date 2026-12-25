@@ -41,15 +41,17 @@ ${property.houseRules.map((r) => `- ${r.en} (${r.he})`).join('\n')}
 ${property.cancellationPolicy.map((t) => `- ${t.en} (${t.he})`).join('\n')}
 
 ## Prices (Israeli shekels, ILS)
-${prices}- [Prices and availability for the next six months](${SITE_URL}/prices)
+${prices}- [Prices and availability for the next six months](${SITE_URL}/en/prices), also [in Hebrew](${SITE_URL}/prices)
 
-To get the exact total and availability for specific dates, open either link with your own dates:
-- Web page: ${SITE_URL}/prices?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0
+To get the exact total and availability for specific dates, open one of these links with your own dates:
+- Web page in English: ${SITE_URL}/en/prices?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0
+- Web page in Hebrew: ${SITE_URL}/prices?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0
 - JSON: ${SITE_URL}/api/public/calculate-price?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&numAdult=2&numChild=0
-- If the dates are taken or too short, both answer with the reason and the closest free dates
+- If the dates are taken or too short, they answer with the reason and the closest free dates
 
 ## Booking
-- Book and pay directly: ${SITE_URL}/?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0
+- Book and pay directly, in English: ${SITE_URL}/en?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0
+- Book and pay directly, in Hebrew: ${SITE_URL}/?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0
 - Phone or WhatsApp: ${property.phoneIntl}
 - [Airbnb listing](${property.airbnbUrl})
 `

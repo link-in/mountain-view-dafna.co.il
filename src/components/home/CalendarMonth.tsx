@@ -1,14 +1,44 @@
 import type { DayAction } from '@/lib/booking/calendarSelection'
+import { intlLocale, type Locale } from '@/lib/i18n'
 import styles from './BookingCalendar.module.css'
 
-const WEEKDAYS = [
-  ['א', 'ראשון'], ['ב', 'שני'], ['ג', 'שלישי'], ['ד', 'רביעי'], ['ה', 'חמישי'], ['ו', 'שישי'], ['ש', 'שבת'],
-] as const
+const formats = (locale: Locale) => ({
+  monthTitle: new Intl.DateTimeFormat(intlLocale(locale), { month: 'long', year: 'numeric' }),
+  dayTitle: new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', day: 'numeric', month: 'long' }),
+})
 
-const monthTitle = new Intl.DateTimeFormat('he-IL', { month: 'long', year: 'numeric' })
-const dayTitle = new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })
+const TEXT = {
+  he: {
+    ...formats('he'),
+    weekdays: [['א', 'ראשון'], ['ב', 'שני'], ['ג', 'שלישי'], ['ד', 'רביעי'], ['ה', 'חמישי'], ['ו', 'שישי'], ['ש', 'שבת']],
+    checkIn: 'כניסה',
+    checkOut: 'יציאה',
+    // Shown inside a day cell, which is narrow
+    cellIn: 'כניסה',
+    cellOut: 'יציאה',
+    exitOnly: 'אפשר לצאת ביום הזה',
+    past: 'עבר',
+    taken: 'תפוס',
+    price: (price: number) => `${price} שקלים ללילה`,
+    noData: 'אין נתונים',
+  },
+  en: {
+    ...formats('en'),
+    weekdays: [['Sun', 'Sunday'], ['Mon', 'Monday'], ['Tue', 'Tuesday'], ['Wed', 'Wednesday'], ['Thu', 'Thursday'], ['Fri', 'Friday'], ['Sat', 'Saturday']],
+    checkIn: 'Check-in',
+    checkOut: 'Check-out',
+    cellIn: 'Arrive',
+    cellOut: 'Leave',
+    exitOnly: 'you can check out on this day',
+    past: 'past',
+    taken: 'taken',
+    price: (price: number) => `${price} shekels per night`,
+    noData: 'no data',
+  },
+}
 
 type CalendarMonthProps = {
+  locale: Locale
   month: Date
   loading: boolean
   toKey: (date: Date) => string
@@ -24,17 +54,18 @@ type CalendarMonthProps = {
 }
 
 export default function CalendarMonth({
-  month, loading, toKey, todayKey, checkIn, checkOut, rangeEnd, nights, getAction, onSelect, onHover,
+  locale, month, loading, toKey, todayKey, checkIn, checkOut, rangeEnd, nights, getAction, onSelect, onHover,
 }: CalendarMonthProps) {
+  const text = TEXT[locale]
   const dayCount = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
   const days = Array.from({ length: dayCount }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1))
 
   return (
-    <section className={styles.month} aria-label={monthTitle.format(month)} aria-busy={loading}>
-      <h3 className={styles.monthTitle}>{monthTitle.format(month)}</h3>
+    <section className={styles.month} aria-label={text.monthTitle.format(month)} aria-busy={loading}>
+      <h3 className={styles.monthTitle}>{text.monthTitle.format(month)}</h3>
       <div className={styles.grid} onMouseLeave={() => onHover(null)}>
-        {WEEKDAYS.map(([letter, name]) => (
-          <abbr key={letter} title={name} className={styles.weekday}>{letter}</abbr>
+        {text.weekdays.map(([letter, name]) => (
+          <abbr key={name} title={name} className={styles.weekday}>{letter}</abbr>
         ))}
         {days.map((date, index) => {
           const key = toKey(date)
@@ -63,13 +94,13 @@ export default function CalendarMonth({
             (isStart || isEnd) && styles.selected,
             key === todayKey && styles.today,
           ]
-          const status = isStart ? 'כניסה'
-            : isEnd ? 'יציאה'
-            : isExitOnly ? 'אפשר לצאת ביום הזה'
-            : isPast ? 'עבר'
-            : isTaken ? 'תפוס'
-            : night ? `${night.price} שקלים ללילה`
-            : 'אין נתונים'
+          const status = isStart ? text.checkIn
+            : isEnd ? text.checkOut
+            : isExitOnly ? text.exitOnly
+            : isPast ? text.past
+            : isTaken ? text.taken
+            : night ? text.price(night.price)
+            : text.noData
 
           return (
             <div
@@ -83,14 +114,14 @@ export default function CalendarMonth({
                 className={day.filter(Boolean).join(' ')}
                 disabled={action.type === 'blocked'}
                 aria-pressed={isStart || isEnd}
-                aria-label={`${dayTitle.format(date)}, ${status}`}
+                aria-label={`${text.dayTitle.format(date)}, ${status}`}
                 onClick={() => onSelect(date)}
                 onMouseEnter={() => onHover(date)}
                 onFocus={() => onHover(date)}
               >
                 <span className={styles.number}>{date.getDate()}</span>
                 <span className={styles.note}>
-                  {isStart ? 'כניסה' : isEnd || isExitOnly ? 'יציאה' : !isPast && night?.available ? `₪${night.price.toLocaleString()}` : ''}
+                  {isStart ? text.cellIn : isEnd || isExitOnly ? text.cellOut : !isPast && night?.available ? `₪${night.price.toLocaleString()}` : ''}
                 </span>
               </button>
             </div>

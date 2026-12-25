@@ -1,8 +1,26 @@
 'use client'
 
 import { useEffect, Suspense } from 'react'
+import { useBookingLocale } from '@/hook/useBookingLocale'
+import { dirOf } from '@/lib/i18n'
+
+const TEXT = {
+  he: {
+    title: 'ביטלת את התשלום',
+    notCharged: 'התשלום בוטל ולא בוצע חיוב.',
+    next: 'התאריכים שבחרת עדיין פנויים — ניתן לחזור ולהשלים את ההזמנה.',
+  },
+  en: {
+    title: 'You cancelled the payment',
+    notCharged: 'The payment was cancelled and you were not charged.',
+    next: 'Your dates are still available. You can go back and complete the booking.',
+  },
+}
 
 function PaymentCancelContent() {
+  const locale = useBookingLocale()
+  const text = TEXT[locale]
+
   useEffect(() => {
     if (window.self !== window.top) {
       window.parent.postMessage({ type: 'payment-cancelled' }, '*')
@@ -10,13 +28,13 @@ function PaymentCancelContent() {
   }, [])
 
   return (
-    <div style={{
+    <div lang={locale} style={{
       minHeight: '100vh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      direction: 'rtl',
+      direction: dirOf(locale),
       padding: '24px',
     }}>
       <div style={{
@@ -45,13 +63,13 @@ function PaymentCancelContent() {
         </div>
 
         <h1 style={{ fontSize: '1.8rem', fontWeight: 700, color: '#e65100', marginBottom: '12px' }}>
-          ביטלת את התשלום
+          {text.title}
         </h1>
 
         <p style={{ color: '#666', fontSize: '1.05rem', marginBottom: '28px', lineHeight: 1.6 }}>
-          התשלום בוטל ולא בוצע חיוב.
+          {text.notCharged}
           <br />
-          התאריכים שבחרת עדיין פנויים — ניתן לחזור ולהשלים את ההזמנה.
+          {text.next}
         </p>
       </div>
     </div>

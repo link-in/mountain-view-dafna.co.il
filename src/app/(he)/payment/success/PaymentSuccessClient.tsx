@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useBookingLocale } from '@/hook/useBookingLocale'
+import { dirOf, homePath, intlLocale, type Locale } from '@/lib/i18n'
 
 interface BookingResult {
   /** Paid, but the booking has no Beds24 number yet. */
@@ -15,11 +17,63 @@ interface BookingResult {
   message: string
 }
 
+const TEXT = {
+  he: {
+    missing: (params: string) => `פרמטרי תשלום חסרים. פרמטרים שהתקבלו: ${params}`,
+    missingShort: 'פרמטרי תשלום חסרים',
+    notVerified: 'אימות התשלום נכשל. אנא צור קשר עם התמיכה.',
+    notVerifiedShort: 'אימות התשלום נכשל',
+    network: 'שגיאת תקשורת. אנא צור קשר עם התמיכה.',
+    networkShort: 'שגיאת תקשורת',
+    verifying: 'מאמת תשלום...',
+    wait: 'אנא המתן, מעבד את ההזמנה שלך',
+    paymentReceived: 'התשלום התקבל!',
+    confirmed: 'ההזמנה אושרה!',
+    thanks: (name: string) => `תודה ${name}! קיבלנו את תשלומך בהצלחה.`,
+    bookingNumber: 'מספר הזמנה',
+    inProgress: 'בטיפול',
+    checkIn: 'תאריך כניסה',
+    checkOut: 'תאריך יציאה',
+    paid: 'סכום ששולם',
+    pendingNote: '📱 ההזמנה בתהליך רישום. אישור עם מספר ההזמנה יישלח אליך, ואין צורך לשלם שוב.',
+    sentNote: '📱 הודעת WhatsApp עם פרטי ההזמנה נשלחה לטלפון שלך.',
+    back: 'חזרה לאתר',
+    errorTitle: 'שגיאה בתשלום',
+    notCharged: 'לא בוצע חיוב בכרטיס האשראי שלך. ניתן לנסות שוב.',
+    contact: 'צור קשר',
+  },
+  en: {
+    missing: () => 'Some payment details are missing. Please contact us so we can check your booking.',
+    missingShort: 'Payment details are missing',
+    notVerified: 'We couldn’t verify the payment. Please contact us.',
+    notVerifiedShort: 'We couldn’t verify the payment',
+    network: 'Connection problem. Please contact us.',
+    networkShort: 'Connection problem',
+    verifying: 'Verifying your payment...',
+    wait: 'Please wait while we process your booking',
+    paymentReceived: 'Payment received!',
+    confirmed: 'Your booking is confirmed!',
+    thanks: (name: string) => `Thank you ${name}! We received your payment.`,
+    bookingNumber: 'Booking number',
+    inProgress: 'In progress',
+    checkIn: 'Check-in',
+    checkOut: 'Check-out',
+    paid: 'Amount paid',
+    pendingNote: '📱 Your booking is being registered. We will send you a confirmation with the booking number, and there is no need to pay again.',
+    sentNote: '📱 We sent the booking details to your phone on WhatsApp.',
+    back: 'Back to the site',
+    errorTitle: 'Payment problem',
+    notCharged: 'Your card was not charged. You can try again.',
+    contact: 'Contact us',
+  },
+}
+
 type VerifyStatus = 'loading' | 'success' | 'error'
 
 export default function PaymentSuccessClient() {
   const searchParams = useSearchParams()
   const router = useRouter()
+  const locale = useBookingLocale()
   const [status, setStatus] = useState<VerifyStatus>('loading')
   const [result, setResult] = useState<BookingResult | null>(null)
   const [errorMessage, setErrorMessage] = useState('')
@@ -27,6 +81,7 @@ export default function PaymentSuccessClient() {
   const isInIframe = typeof window !== 'undefined' && window.self !== window.top
 
   useEffect(() => {
+    const text = TEXT[locale]
     // לוג כל הפרמטרים שמגיעים מקארדקום
     const allParams = Object.fromEntries(searchParams.entries())
     console.log('💳 [PaymentSuccess] URL params received from Cardcom:', allParams)
@@ -46,8 +101,8 @@ export default function PaymentSuccessClient() {
     if (!lowProfileId) {
       console.error('❌ [PaymentSuccess] Missing LowProfileId. All params:', allParams)
       setStatus('error')
-      setErrorMessage(`פרמטרי תשלום חסרים. פרמטרים שהתקבלו: ${JSON.stringify(allParams)}`)
-      if (isInIframe) window.parent.postMessage({ type: 'payment-error', error: 'פרמטרי תשלום חסרים' }, '*')
+      setErrorMessage(text.missing(JSON.stringify(allParams)))
+      if (isInIframe) window.parent.postMessage({ type: 'payment-error', error: text.missingShort }, '*')
       return
     }
 
@@ -72,8 +127,8 @@ export default function PaymentSuccessClient() {
 
         if (!response.ok || !data.success) {
           setStatus('error')
-          setErrorMessage(data.error ?? 'אימות התשלום נכשל. אנא צור קשר עם התמיכה.')
-          if (isInIframe) window.parent.postMessage({ type: 'payment-error', error: data.error ?? 'אימות התשלום נכשל' }, '*')
+          setErrorMessage(data.error ?? text.notVerified)
+          if (isInIframe) window.parent.postMessage({ type: 'payment-error', error: data.error ?? text.notVerifiedShort }, '*')
           return
         }
 
@@ -86,28 +141,28 @@ export default function PaymentSuccessClient() {
           return
         }
         setStatus('error')
-        setErrorMessage('שגיאת תקשורת. אנא צור קשר עם התמיכה.')
-        if (isInIframe) window.parent.postMessage({ type: 'payment-error', error: 'שגיאת תקשורת' }, '*')
+        setErrorMessage(text.network)
+        if (isInIframe) window.parent.postMessage({ type: 'payment-error', error: text.networkShort }, '*')
       }
     }
 
     void verifyPayment()
-  }, [searchParams, isInIframe])
+  }, [searchParams, isInIframe, locale])
 
   if (status === 'loading') {
-    return <LoadingView />
+    return <LoadingView locale={locale} />
   }
 
   if (status === 'error') {
-    return <ErrorView message={errorMessage} />
+    return <ErrorView locale={locale} message={errorMessage} />
   }
 
-  return <SuccessView result={result!} />
+  return <SuccessView locale={locale} result={result!} />
 }
 
-function LoadingView() {
+function LoadingView({ locale }: { locale: Locale }) {
   return (
-    <PageWrapper>
+    <PageWrapper locale={locale}>
       <div style={{
         width: '70px',
         height: '70px',
@@ -117,16 +172,17 @@ function LoadingView() {
         animation: 'spin 1s linear infinite',
         margin: '0 auto 24px',
       }} />
-      <h2 style={{ color: '#333', marginBottom: '8px' }}>מאמת תשלום...</h2>
-      <p style={{ color: '#666' }}>אנא המתן, מעבד את ההזמנה שלך</p>
+      <h2 style={{ color: '#333', marginBottom: '8px' }}>{TEXT[locale].verifying}</h2>
+      <p style={{ color: '#666' }}>{TEXT[locale].wait}</p>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </PageWrapper>
   )
 }
 
-function SuccessView({ result }: { result: BookingResult }) {
+function SuccessView({ locale, result }: { locale: Locale; result: BookingResult }) {
+  const text = TEXT[locale]
   return (
-    <PageWrapper>
+    <PageWrapper locale={locale}>
       <div style={{
         width: '80px',
         height: '80px',
@@ -148,11 +204,11 @@ function SuccessView({ result }: { result: BookingResult }) {
         color: '#2e7d32',
         marginBottom: '8px',
       }}>
-        {result.bookingPending ? 'התשלום התקבל!' : 'ההזמנה אושרה!'}
+        {result.bookingPending ? text.paymentReceived : text.confirmed}
       </h1>
 
       <p style={{ color: '#666', fontSize: '1.05rem', marginBottom: '28px' }}>
-        תודה {result.guestName}! קיבלנו את תשלומך בהצלחה.
+        {text.thanks(result.guestName)}
       </p>
 
       <div style={{
@@ -161,13 +217,12 @@ function SuccessView({ result }: { result: BookingResult }) {
         borderRadius: '14px',
         padding: '24px',
         marginBottom: '28px',
-        textAlign: 'right',
-        direction: 'rtl',
+        textAlign: 'start',
       }}>
-        <DetailRow label="מספר הזמנה" value={result.bookingPending ? 'בטיפול' : result.bookingId} highlight />
-        <DetailRow label="תאריך כניסה" value={formatDate(result.checkIn)} />
-        <DetailRow label="תאריך יציאה" value={formatDate(result.checkOut)} />
-        <DetailRow label="סכום ששולם" value={`₪${Number(result.amountPaid).toLocaleString()}`} highlight />
+        <DetailRow label={text.bookingNumber} value={result.bookingPending ? text.inProgress : result.bookingId} highlight />
+        <DetailRow label={text.checkIn} value={formatDate(result.checkIn, locale)} />
+        <DetailRow label={text.checkOut} value={formatDate(result.checkOut, locale)} />
+        <DetailRow label={text.paid} value={`₪${Number(result.amountPaid).toLocaleString()}`} highlight />
       </div>
 
       <p style={{
@@ -180,12 +235,12 @@ function SuccessView({ result }: { result: BookingResult }) {
         marginBottom: '28px',
       }}>
         {result.bookingPending
-          ? '📱 ההזמנה בתהליך רישום. אישור עם מספר ההזמנה יישלח אליך, ואין צורך לשלם שוב.'
-          : '📱 הודעת WhatsApp עם פרטי ההזמנה נשלחה לטלפון שלך.'}
+          ? text.pendingNote
+          : text.sentNote}
       </p>
 
       <Link
-        href="/"
+        href={homePath(locale)}
         style={{
           display: 'inline-block',
           background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -199,15 +254,16 @@ function SuccessView({ result }: { result: BookingResult }) {
           transition: 'transform 0.2s',
         }}
       >
-        חזרה לאתר
+        {text.back}
       </Link>
     </PageWrapper>
   )
 }
 
-function ErrorView({ message }: { message: string }) {
+function ErrorView({ locale, message }: { locale: Locale; message: string }) {
+  const text = TEXT[locale]
   return (
-    <PageWrapper>
+    <PageWrapper locale={locale}>
       <div style={{
         width: '80px',
         height: '80px',
@@ -224,18 +280,18 @@ function ErrorView({ message }: { message: string }) {
       </div>
 
       <h1 style={{ fontSize: '1.8rem', fontWeight: 700, color: '#c62828', marginBottom: '8px' }}>
-        שגיאה בתשלום
+        {text.errorTitle}
       </h1>
 
       <p style={{ color: '#666', marginBottom: '24px', lineHeight: 1.6 }}>{message}</p>
 
       <p style={{ color: '#888', fontSize: '0.9rem', marginBottom: '28px' }}>
-        לא בוצע חיוב בכרטיס האשראי שלך. ניתן לנסות שוב.
+        {text.notCharged}
       </p>
 
       <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
         <Link
-          href="/"
+          href={homePath(locale)}
           style={{
             display: 'inline-block',
             background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -246,7 +302,7 @@ function ErrorView({ message }: { message: string }) {
             fontWeight: 600,
           }}
         >
-          חזרה לאתר
+          {text.back}
         </Link>
         <a
           href={`tel:${process.env.NEXT_PUBLIC_OWNER_PHONE ?? ''}`}
@@ -260,7 +316,7 @@ function ErrorView({ message }: { message: string }) {
             fontWeight: 600,
           }}
         >
-          צור קשר
+          {text.contact}
         </a>
       </div>
     </PageWrapper>
@@ -291,9 +347,9 @@ function DetailRow({
   )
 }
 
-function formatDate(dateStr: string) {
+function formatDate(dateStr: string, locale: Locale) {
   try {
-    return new Date(dateStr).toLocaleDateString('he-IL', {
+    return new Date(dateStr).toLocaleDateString(intlLocale(locale), {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -303,15 +359,15 @@ function formatDate(dateStr: string) {
   }
 }
 
-function PageWrapper({ children }: { children: React.ReactNode }) {
+function PageWrapper({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (
-    <div style={{
+    <div lang={locale} style={{
       minHeight: '100vh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      direction: 'rtl',
+      direction: dirOf(locale),
       padding: '24px',
     }}>
       <div style={{

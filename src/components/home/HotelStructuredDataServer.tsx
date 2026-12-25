@@ -1,8 +1,9 @@
 import { property, SITE_URL } from '@/lib/property'
+import { homePath, pricesPath, type Locale } from '@/lib/i18n'
 import { getPublicRates, priceRange } from '@/lib/pricing/publicRates'
 
 // Google reads amenities only by these fixed English names (developers.google.com, "VacationRental").
-// The Hebrew list stays on the rental itself, for everyone else.
+// The list in the language of the page stays on the rental itself, for everyone else.
 const GOOGLE_AMENITIES = [
   ['ac', true],
   ['balcony', true],
@@ -18,27 +19,44 @@ const GOOGLE_AMENITIES = [
   ['parkingType', 'Free'],
 ] as const
 
+const TEXT = {
+  he: {
+    name: property.name,
+    alternateName: property.nameEn,
+    description: property.description,
+    address: { streetAddress: 'קיבוץ דפנה', addressLocality: 'דפנה', addressRegion: 'הגליל העליון' },
+    perNight: 'ללילה',
+  },
+  en: {
+    name: property.nameEn,
+    alternateName: property.name,
+    description: property.descriptionEn,
+    address: { streetAddress: 'Kibbutz Dafna', addressLocality: 'Dafna', addressRegion: 'Upper Galilee' },
+    perNight: 'per night',
+  },
+}
+
 // Server Component: the structured data must be in the initial HTML, because most bots don't run JavaScript.
-export default async function HotelStructuredDataServer() {
+export default async function HotelStructuredDataServer({ locale }: { locale: Locale }) {
+  const text = TEXT[locale]
   const rates = await getPublicRates()
   const range = rates && priceRange(rates)
 
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'VacationRental',
+    // One rental, described in two languages
     '@id': SITE_URL,
     identifier: 'mountain-view-dafna',
-    name: property.name,
-    alternateName: property.nameEn,
-    description: property.description,
-    url: SITE_URL,
+    name: text.name,
+    alternateName: text.alternateName,
+    description: text.description,
+    url: `${SITE_URL}${locale === 'he' ? '' : homePath(locale)}`,
     telephone: property.phoneIntl,
     image: property.photos.map((photo) => `${SITE_URL}${photo}`),
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'קיבוץ דפנה',
-      addressLocality: 'דפנה',
-      addressRegion: 'הגליל העליון',
+      ...text.address,
       postalCode: property.postalCode,
       addressCountry: 'IL',
     },
@@ -47,7 +65,7 @@ export default async function HotelStructuredDataServer() {
     checkoutTime: `${property.checkOutBy}:00`,
     petsAllowed: property.petsAllowed,
     sameAs: [property.airbnbUrl],
-    amenityFeature: property.amenities.map(({ he }) => ({ '@type': 'LocationFeatureSpecification', name: he, value: true })),
+    amenityFeature: property.amenities.map((amenity) => ({ '@type': 'LocationFeatureSpecification', name: amenity[locale], value: true })),
     containsPlace: {
       '@type': 'Accommodation',
       additionalType: 'EntirePlace',
@@ -60,10 +78,10 @@ export default async function HotelStructuredDataServer() {
     },
     ...(range
       ? {
-          priceRange: `₪${range.min}-₪${range.max} ללילה`,
+          priceRange: `₪${range.min}-₪${range.max} ${text.perNight}`,
           makesOffer: {
             '@type': 'Offer',
-            url: `${SITE_URL}/prices`,
+            url: `${SITE_URL}${pricesPath(locale)}`,
             priceSpecification: {
               '@type': 'UnitPriceSpecification',
               minPrice: range.min,
