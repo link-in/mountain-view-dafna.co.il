@@ -59,6 +59,12 @@ export default async function PricesPage({ searchParams }: { searchParams: Searc
       </p>
       <h1>מחירים וזמינות: {property.name}</h1>
       <p>{property.description}</p>
+      <h2>למה זה מתאים למשפחות</h2>
+      <ul>
+        {property.familyHighlights.map((highlight) => (
+          <li key={highlight.en}>{highlight.he}</li>
+        ))}
+      </ul>
 
       <form action="/prices" method="get" className={styles.form}>
         <label>
@@ -219,6 +225,9 @@ export default async function PricesPage({ searchParams }: { searchParams: Searc
           {rates && range && ` Nights cost ₪${range.min} to ₪${range.max} for ${rates.rule.includedGuests} guests, depending on the date.`} Choose dates in the form above to see the exact total in Israeli shekels.
         </p>
         <ul>
+          {property.familyHighlights.map((highlight) => (
+            <li key={highlight.en}>{highlight.en}</li>
+          ))}
           {property.beds.map((bed) => (
             <li key={bed.en}>{bed.en}</li>
           ))}

@@ -20,7 +20,7 @@ import type { Metadata } from 'next'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'נוף הרים בדפנה | יחידת אירוח בגליל העליון, קיבוץ דפנה',
+  title: 'נוף הרים בדפנה | יחידת אירוח גדולה למשפחות בגליל העליון',
   alternates: { canonical: '/' },
   metadataBase: new URL('https://mountain-view-dafna.co.il'),
 }
