@@ -54,6 +54,7 @@ export default async function HotelStructuredDataServer() {
       occupancy: { '@type': 'QuantitativeValue', value: property.maxGuests },
       numberOfBedrooms: property.bedrooms,
       numberOfBathroomsTotal: property.bathrooms,
+      floorSize: { '@type': 'QuantitativeValue', value: property.sizeSqm, unitCode: 'MTK' },
       bed: property.beds.map(({ type, count }) => ({ '@type': 'BedDetails', numberOfBeds: count, typeOfBed: type })),
       amenityFeature: GOOGLE_AMENITIES.map(([name, value]) => ({ '@type': 'LocationFeatureSpecification', name, value })),
     },

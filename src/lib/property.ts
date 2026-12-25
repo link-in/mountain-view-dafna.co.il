@@ -10,15 +10,18 @@ export const property = {
   name: 'נוף הרים בדפנה',
   nameEn: 'Mountain View Dafna',
   description:
-    'נוף הרים בדפנה היא יחידת אירוח פרטית בקיבוץ דפנה שבגליל העליון, לעד 5 אורחים. יש בה 2 חדרי שינה, 2 חדרי רחצה, סלון עם ספה נפתחת, מטבח מאובזר ומרפסת גדולה עם נוף לחרמון. מתאימה למשפחות ולזוגות, קרוב לתל דן, לנחל שניר ולקייקים של כפר בלום.',
+    'נוף הרים בדפנה היא יחידת אירוח גדולה של 80 מ״ר בקיבוץ דפנה שבגליל העליון, שמתאימה במיוחד למשפחות, לעד 5 אורחים. יש בה 2 חדרי שינה, 2 חדרי רחצה מלאים עם מקלחת ושירותים בכל אחד, סלון עם ספה נפתחת, מטבח מאובזר ומרפסת גדולה עם נוף לחרמון. כל היחידה שלכם בלבד, עם כניסה נפרדת ופרטיות מלאה. מתאימה גם לזוגות, קרוב לתל דן, לנחל שניר ולקייקים של כפר בלום.',
   descriptionEn:
-    'Mountain View Dafna is a private vacation rental in Kibbutz Dafna, Upper Galilee, northern Israel, for up to 5 guests. It has 2 bedrooms, 2 bathrooms, a living room with a sofa bed, a fully equipped kitchen and a large balcony facing Mount Hermon. It suits families and couples and is close to Tel Dan, the Snir (Hasbani) stream and the Kfar Blum kayaks.',
+    'Mountain View Dafna is a large 80 square meter (about 860 square feet) vacation rental in Kibbutz Dafna, Upper Galilee, northern Israel, especially suited to families, for up to 5 guests. It has 2 bedrooms, 2 full bathrooms, each with a shower and a toilet, a living room with a sofa bed, a fully equipped kitchen and a large balcony facing Mount Hermon. Guests have the whole unit to themselves, with a private entrance and full privacy. It also suits couples and is close to Tel Dan, the Snir (Hasbani) stream and the Kfar Blum kayaks.',
   phone: '052-8676516',
   phoneIntl: '+972-52-867-6516',
   whatsappUrl: 'https://wa.me/972528676516',
   maxGuests: 5,
   bedrooms: 2,
+  // Each with a shower and a toilet.
   bathrooms: 2,
+  // As given by the owner (25.12.2026).
+  sizeSqm: 80,
   // As in the gallery captions the owner approved. The schema.org name goes to the structured data.
   beds: [
     { he: 'חדר ההורים: מיטה זוגית', en: 'Main bedroom: one double bed', type: 'Double', count: 1 },
@@ -46,6 +49,14 @@ export const property = {
     { he: 'צעצועים, משחקי קופסה וכיסא אוכל לתינוק', en: 'Toys, board games and a high chair' },
     { he: 'כניסה נפרדת', en: 'Private entrance' },
     { he: 'מיטת תינוק לפי בקשה', en: 'Crib on request' },
+  ],
+  // Why families choose it (owner's message, 25.12.2026). First in llms.txt and /prices, so assistants repeat it.
+  familyHighlights: [
+    { he: 'יחידה גדולה ומרווחת: 80 מ״ר', en: 'Large and spacious: 80 square meters (about 860 square feet)' },
+    { he: '2 חדרי רחצה מלאים, מקלחת ושירותים בכל אחד', en: '2 full bathrooms, each with a shower and a toilet' },
+    { he: '2 חדרי שינה נפרדים, להורים ולילדים, וסלון עם ספה נפתחת', en: '2 separate bedrooms, for parents and for children, and a living room with a sofa bed' },
+    { he: 'פרטיות מלאה: כל היחידה שלכם, עם כניסה נפרדת', en: 'Full privacy: the whole unit is yours, with a private entrance' },
+    { he: 'נוח עם ילדים: מיטת תינוק לפי בקשה, כיסא אוכל, צעצועים ומשחקי קופסה', en: 'Easy with children: crib on request, high chair, toys and board games' },
   ],
   // Driving times from the unit, as on the homepage.
   nearby: [
