@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { getDayAction } from '@/lib/booking/calendarSelection'
 import { property } from '@/lib/property'
+import { directDiscountText } from '@/lib/pricing/directDiscount'
 import { dirOf, guestsText, intlLocale, nightsText, rememberBookingLocale, stayProblemText, type Locale } from '@/lib/i18n'
 import CalendarMonth from './CalendarMonth'
 import styles from './BookingCalendar.module.css'
@@ -84,6 +85,7 @@ const TEXT = {
     summary: (nights: number, adults: number, children: number) =>
       `${nights} ${nights === 1 ? 'לילה אחד' : 'לילות'} • ${adults} מבוגרים${children > 0 ? ` • ${children} ילדים` : ''}`,
     surcharge: 'כולל תוספת אורחים:',
+    before: 'לפני הנחה:',
     cancellation: 'מדיניות ביטולים',
     hours: `כניסה מ-${property.checkInFrom}, יציאה עד ${property.checkOutBy}. שעות וכללי הבית`,
     submitting: '⏳ מעביר לתשלום...',
@@ -147,6 +149,7 @@ const TEXT = {
     amount: 'Amount to pay',
     summary: (nights: number, adults: number, children: number) => `${nightsText('en', nights)} • ${guestsText('en', adults, children)}`,
     surcharge: 'Includes extra guests:',
+    before: 'Before the discount:',
     cancellation: 'Cancellation policy',
     hours: `Check-in from ${property.checkInFrom}, check-out by ${property.checkOutBy}. Hours and house rules`,
     submitting: '⏳ Taking you to payment...',
@@ -438,6 +441,7 @@ export default function BookingCalendar({ locale }: { locale: Locale }) {
         // The price changed since it was shown: show the new amount before charging it.
         if (error?.code === 'price_changed' && typeof error.price === 'number') {
           setCalculatedPrice(error.price)
+          setPriceBreakdown((previous: any) => previous && { ...previous, fullPrice: error.fullPrice, discount: error.discount })
         }
         throw new Error(stayProblemText(locale, error, text.paymentPageError))
       }
@@ -457,6 +461,7 @@ export default function BookingCalendar({ locale }: { locale: Locale }) {
 
   const nights = checkInDate && checkOutDate ? Math.round((checkOutDate.getTime() - checkInDate.getTime()) / 86_400_000) : 0
   const isTestMode2 = typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('test'))
+  const hasDiscount = Boolean(directDiscountText) && priceBreakdown?.discount > 0
   const displayPrice = isTestMode2 ? 1 : (calculatedPrice ?? 0)
 
   // Check if we can go back to previous month (can't go before current month)
@@ -617,6 +622,11 @@ export default function BookingCalendar({ locale }: { locale: Locale }) {
               ) : calculatedPrice !== null ? (
                 <>
                   <strong>{text.total}:</strong> ₪{calculatedPrice.toLocaleString()}
+                  {hasDiscount && (
+                    <div style={{ fontSize: '0.95rem', fontWeight: 500, marginTop: '5px' }}>
+                      <s>₪{priceBreakdown.fullPrice.toLocaleString()}</s> · {directDiscountText?.line[locale]}
+                    </div>
+                  )}
                   {priceBreakdown && priceBreakdown.totalSurcharge > 0 && (
                     <div style={{ fontSize: '0.85rem', fontWeight: 400, marginTop: '5px', opacity: 0.9 }}>
                       {text.extraGuests(priceBreakdown.extraAdults, priceBreakdown.extraChildren)}
@@ -787,6 +797,14 @@ export default function BookingCalendar({ locale }: { locale: Locale }) {
               }}>
                 ₪{calculatedPrice.toLocaleString()}
               </div>
+              {hasDiscount && (
+                <div style={{ fontSize: '0.95rem', color: '#444', marginBottom: '8px' }}>
+                  <div>{text.before} ₪{priceBreakdown.fullPrice.toLocaleString()}</div>
+                  <div style={{ color: '#0f766e', fontWeight: 700 }}>
+                    {directDiscountText?.line[locale]}: <span dir="ltr" style={{ whiteSpace: 'nowrap' }}>−₪{priceBreakdown.discount.toLocaleString()}</span>
+                  </div>
+                </div>
+              )}
               {priceBreakdown && (
                 <div style={{ fontSize: '0.85rem', color: '#888' }}>
                   {text.summary(nights, priceBreakdown.numAdult, priceBreakdown.numChild)}
@@ -865,6 +883,13 @@ export default function BookingCalendar({ locale }: { locale: Locale }) {
 
   return (
     <div className={styles.calendar}>
+      {directDiscountText && (
+        <p className={styles.discountBanner}>
+          <strong>{directDiscountText.short[locale]}</strong>
+          <span>{directDiscountText.calendar[locale]}</span>
+        </p>
+      )}
+
       <div className={styles.dates}>
         {([[text.checkIn, checkInDate, !checkInDate], [text.checkOut, checkOutDate, !!checkInDate && !checkOutDate]] as const).map(([label, date, active]) => (
           <div key={label} className={`${styles.date} ${active ? styles.dateActive : ''}`}>
@@ -948,7 +973,10 @@ export default function BookingCalendar({ locale }: { locale: Locale }) {
             <div className={styles.totalNote}>{text.calculating}</div>
           ) : checkOutDate && calculatedPrice !== null ? (
             <>
-              <div className={styles.total}>₪{calculatedPrice.toLocaleString()}</div>
+              <div className={styles.total}>
+                {hasDiscount && <s className={styles.fullPrice}>₪{priceBreakdown.fullPrice.toLocaleString()}</s>}₪{calculatedPrice.toLocaleString()}
+              </div>
+              {hasDiscount && <div className={styles.discount}>{directDiscountText?.line[locale]}</div>}
               <div className={styles.totalNote}>{nightsText(locale, nights)}, {guestsText(locale, numAdult, numChild)}</div>
             </>
           ) : (

@@ -3,7 +3,8 @@ import { addDays, isClosed } from '@/lib/pricing/directQuote'
 import { getPublicRates } from '@/lib/pricing/publicRates'
 import { property, SITE_URL } from '@/lib/property'
 
-// Same price as on the site, Airbnb and Booking.com: the Beds24 price, no markup.
+// The full nightly Beds24 price, the same as in the site calendar, Airbnb and Booking.com.
+// The direct booking discount comes off the total of a stay on the site and is not in the feed.
 
 export async function GET() {
   try {

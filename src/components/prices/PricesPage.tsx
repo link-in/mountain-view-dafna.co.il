@@ -3,6 +3,7 @@ import Link from 'next/link'
 import LanguageLink from '@/components/layout/LanguageLink'
 import { dirOf, guestsText, homePath, intlLocale, languageAlternates, nightsText, pricesPath, stayProblemText, type Locale } from '@/lib/i18n'
 import { property, SITE_URL } from '@/lib/property'
+import { directDiscountText } from '@/lib/pricing/directDiscount'
 import { addDays } from '@/lib/pricing/directQuote'
 import type { GuestRule, Quote } from '@/lib/pricing/directQuote'
 import { closestStays, getPublicRates, priceRange, quoteFromRates, ratePeriods, todayInIsrael } from '@/lib/pricing/publicRates'
@@ -30,6 +31,8 @@ const TEXT = {
     free: 'פנוי. מחיר סופי:',
     to: 'עד',
     surcharge: 'תוספת אורחים לכל השהייה:',
+    beforeDiscount: 'מחיר לפני הנחה:',
+    less: 'פחות',
     book: 'הזמנה ותשלום לתאריכים האלה',
     closest: (guests: string) => `תאריכים פנויים קרובים, ${guests}:`,
     howTitle: 'איך מחושב המחיר',
@@ -73,6 +76,8 @@ const TEXT = {
     free: 'Available. Final price:',
     to: 'to',
     surcharge: 'Extra guests, for the whole stay:',
+    beforeDiscount: 'Price before the discount:',
+    less: 'off',
     book: 'Book and pay for these dates',
     closest: (guests: string) => `Closest available dates, ${guests}:`,
     howTitle: 'How the price is calculated',
@@ -159,6 +164,7 @@ export default async function PricesPage({ locale, searchParams }: { locale: Loc
         <LanguageLink locale={locale} href={`${pricesPath(locale === 'he' ? 'en' : 'he')}${otherLanguageQuery}`} />
       </p>
       <h1>{text.title}</h1>
+      {directDiscountText && <p className={styles.discount}>{directDiscountText.short[locale]}</p>}
       <p>{text.description}</p>
       <h2>{text.families}</h2>
       <ul>
@@ -210,6 +216,14 @@ export default async function PricesPage({ locale, searchParams }: { locale: Loc
               </li>
             ))}
             {result.quote.totalSurcharge > 0 && <li>{text.surcharge} {shekels(result.quote.totalSurcharge)}</li>}
+            {directDiscountText && (
+              <>
+                <li>{text.beforeDiscount} {shekels(result.quote.fullPrice)}</li>
+                <li>
+                  <strong>{directDiscountText.line[locale]}: {shekels(result.quote.discount)} {text.less}</strong>
+                </li>
+              </>
+            )}
           </ul>
           <a className={styles.book} href={`${homePath(locale)}?${stayQuery(result.quote)}`}>
             {text.book}
@@ -240,7 +254,7 @@ export default async function PricesPage({ locale, searchParams }: { locale: Loc
         <>
           <h2>{text.howTitle}</h2>
           <ul>
-            {text.how(range, rates.rule).map((line) => (
+            {[...text.how(range, rates.rule), ...(directDiscountText ? [directDiscountText.explained[locale]] : [])].map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>

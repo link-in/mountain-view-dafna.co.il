@@ -104,7 +104,7 @@ export async function POST(request: Request) {
   // With a valid test token the page sends ₪1 on purpose; the charge is lowered below.
   if (!isValidTestToken(earlyTestToken) && Math.abs(submittedPrice - totalPrice) > 0.5) {
     return NextResponse.json(
-      { error: `המחיר עודכן ל-₪${totalPrice.toLocaleString('he-IL')}. אנא בדקו את הסכום ונסו שוב.`, code: 'price_changed', price: totalPrice },
+      { error: `המחיר עודכן ל-₪${totalPrice.toLocaleString('he-IL')}. אנא בדקו את הסכום ונסו שוב.`, code: 'price_changed', price: totalPrice, fullPrice: quoteResult.quote.fullPrice, discount: quoteResult.quote.discount },
       { status: 409 },
     )
   }
@@ -171,6 +171,8 @@ export async function POST(request: Request) {
         numAdult: quoteResult.quote.numAdult,
         numChild: quoteResult.quote.numChild,
         totalPrice,
+        fullPrice: quoteResult.quote.fullPrice,
+        directDiscount: quoteResult.quote.discount,
         operation,
       },
       supabase,

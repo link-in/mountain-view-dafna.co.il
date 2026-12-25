@@ -7,8 +7,8 @@ export const revalidate = 0
 const DEFAULT_BASE_URL = 'https://api.beds24.com/v2'
 const getBaseUrl = () => process.env.BEDS24_API_BASE_URL ?? DEFAULT_BASE_URL
 
-// The site shows the Beds24 price as is — the same price as on Airbnb and Booking.com
-// (owner decision 17.12.2026; the 16% markup of Feb 2026 was removed).
+// Nightly prices are the full Beds24 price, the same as on Airbnb and Booking.com. The direct
+// booking discount comes off the total of a stay, in computeQuote() (owner decision 25.12.2026).
 
 /**
  * Public API endpoint to fetch availability and pricing

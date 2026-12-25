@@ -3,7 +3,8 @@
 import { getImageProps } from 'next/image'
 import { OPEN_BOOKING_EVENT } from './FloatingAvailability'
 import LanguageLink from '@/components/layout/LanguageLink'
-import { homePath, pricesPath, type Locale } from '@/lib/i18n'
+import { directDiscountText } from '@/lib/pricing/directDiscount'
+import { dirOf, homePath, pricesPath, type Locale } from '@/lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 
 // לולאה קצרה בלי קול מתוך סרטון הצילום. התמונה היא הפריים הראשון של הלולאה,
@@ -126,6 +127,7 @@ const Hero = ({ locale }: { locale: Locale }) => {
       <div className="hero-content">
         <h1 className="hero-title">{text.title}</h1>
         <p className="hero-subtitle">{text.subtitle}</p>
+        {directDiscountText && <p className="hero-discount" dir={dirOf(locale)}>{directDiscountText.short[locale]}</p>}
         {/* A real link, so the way to book also exists without JavaScript */}
         <a
           href={pricesPath(locale)}
