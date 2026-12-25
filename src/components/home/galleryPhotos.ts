@@ -26,6 +26,7 @@ import masterBed from '@/assets/photos/gallery/master-bed.jpg'
 import masterBedSide from '@/assets/photos/gallery/master-bed-side.jpg'
 import masterWindow from '@/assets/photos/gallery/master-window.jpg'
 import masterWindowHermon from '@/assets/photos/gallery/master-window-hermon.jpg'
+import porchDining from '@/assets/photos/gallery/porch-dining.jpg'
 import porchSeating from '@/assets/photos/gallery/porch-seating.jpg'
 import porchSeatingFront from '@/assets/photos/gallery/porch-seating-front.jpg'
 import porchWide from '@/assets/photos/gallery/porch-wide.jpg'
@@ -64,6 +65,7 @@ export const photoText = (photo: GalleryPhoto, locale: Locale) => (locale === 'h
 export const GALLERY_PHOTOS: GalleryPhoto[] = [
   { image: kitchenDining, category: 'living', alt: 'המטבח ופינת האוכל', caption: 'מטבח מאובזר ופינת אוכל לארבעה, פתוחים אל הסלון', en: { alt: 'The kitchen and dining area', caption: 'A fully equipped kitchen and a dining table for four, open to the living room' } },
   { image: porchSeating, category: 'porch', alt: 'פינת הישיבה במרפסת', caption: 'פינת הישיבה במרפסת, מקום טוב לקפה של הבוקר', en: { alt: 'The seating area on the balcony', caption: 'The seating area on the balcony, a good spot for morning coffee' } },
+  { image: porchDining, category: 'porch', alt: 'שולחן האוכל במרפסת מול ההרים', caption: 'פינת האוכל במרפסת, מול ההרים', en: { alt: 'The outdoor dining table facing the mountains', caption: 'The outdoor dining table on the balcony, facing the mountains' } },
   { image: masterBed, category: 'master', alt: 'המיטה הזוגית ביחידת ההורים', caption: 'חדר ההורים עם מיטה זוגית ושידת מגירות', en: { alt: 'The double bed in the main bedroom', caption: 'The main bedroom, with a double bed and a chest of drawers' } },
   { image: livingSofa, category: 'living', alt: 'הסלון עם ספה פינתית', caption: 'הסלון עם ספה פינתית שנפתחת למיטה', en: { alt: 'The living room with a corner sofa', caption: 'The living room, with a corner sofa that opens into a bed' } },
   { image: viewPalms, category: 'porch', alt: 'הנוף להרים ולדקלים מהמרפסת', caption: 'הדקלים וההרים, כמו שרואים מהמרפסת', en: { alt: 'Mountains and palm trees from the balcony', caption: 'The palm trees and the mountains, as you see them from the balcony' } },
