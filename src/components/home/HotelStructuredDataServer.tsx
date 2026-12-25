@@ -65,6 +65,19 @@ export default async function HotelStructuredDataServer({ locale }: { locale: Lo
     checkoutTime: `${property.checkOutBy}:00`,
     petsAllowed: property.petsAllowed,
     sameAs: [property.airbnbUrl],
+    currenciesAccepted: 'ILS',
+    paymentAccepted: 'Credit Card',
+    // Tells agents that a stay is booked and paid for on the site itself
+    potentialAction: {
+      '@type': 'ReserveAction',
+      name: property.onlineBooking[locale],
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${SITE_URL}${homePath(locale)}?checkin={checkin}&checkout={checkout}&adults={adults}&children={children}`,
+        actionPlatform: ['https://schema.org/DesktopWebPlatform', 'https://schema.org/MobileWebPlatform'],
+      },
+      result: { '@type': 'LodgingReservation' },
+    },
     amenityFeature: property.amenities.map((amenity) => ({ '@type': 'LocationFeatureSpecification', name: amenity[locale], value: true })),
     containsPlace: {
       '@type': 'Accommodation',

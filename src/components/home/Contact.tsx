@@ -6,13 +6,13 @@ import type { Locale } from '@/lib/i18n'
 const TEXT = {
   he: {
     title: 'יצירת קשר',
-    lead: 'שאלות לפני שמזמינים? אנחנו זמינים בטלפון, בוואטסאפ ובמייל.',
+    lead: 'אפשר להזמין ולשלם ישירות באתר. שאלות לפני שמזמינים? אנחנו זמינים בטלפון, בוואטסאפ ובמייל.',
     whatsapp: 'וואטסאפ',
     phone: property.phone,
   },
   en: {
     title: 'Contact us',
-    lead: 'Questions before you book? Call us, or write on WhatsApp or by email.',
+    lead: 'You can book and pay directly on this website. Questions before you book? Call us, or write on WhatsApp or by email.',
     whatsapp: 'WhatsApp',
     phone: property.phoneIntl,
   },

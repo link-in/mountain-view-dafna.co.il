@@ -13,14 +13,15 @@ const shekels = (amount: number) => `₪${amount.toLocaleString('en-US')}`
 const TEXT = {
   he: {
     name: property.name,
-    metaTitle: 'מחירים וזמינות | נוף הרים בדפנה, יחידת אירוח בגליל העליון',
-    metaDescription: 'מחיר ללילה וזמינות מעודכנת ביחידת האירוח נוף הרים בקיבוץ דפנה, בגליל העליון. בוחרים תאריכים ומספר אורחים ורואים מחיר סופי.',
+    metaTitle: 'מחירים, זמינות והזמנה | נוף הרים בדפנה, יחידת אירוח בגליל העליון',
+    metaDescription: 'מחיר ללילה וזמינות מעודכנת ביחידת האירוח נוף הרים בקיבוץ דפנה, בגליל העליון. בוחרים תאריכים ומספר אורחים רואים מחיר סופי, מזמינים ומשלמים באתר.',
     shareTitle: 'מחירים וזמינות | נוף הרים בדפנה',
     photoAlt: 'המטבח ופינת האוכל',
     home: `לדף הבית של ${property.name}`,
     title: `מחירים וזמינות: ${property.name}`,
     description: property.description,
     families: 'למה זה מתאים למשפחות',
+    booking: 'איך מזמינים',
     checkIn: 'כניסה',
     checkOut: 'יציאה',
     adults: 'מבוגרים',
@@ -55,14 +56,15 @@ const TEXT = {
   },
   en: {
     name: property.nameEn,
-    metaTitle: 'Prices and availability | Mountain View Dafna, Upper Galilee',
-    metaDescription: 'Nightly prices and up-to-date availability at Mountain View Dafna, a holiday apartment in Kibbutz Dafna, Upper Galilee. Choose dates and guests to see the final price.',
+    metaTitle: 'Prices, availability and booking | Mountain View Dafna, Upper Galilee',
+    metaDescription: 'Nightly prices and up-to-date availability at Mountain View Dafna, a holiday apartment in Kibbutz Dafna, Upper Galilee. Choose dates and guests to see the final price, then book and pay online.',
     shareTitle: 'Prices and availability | Mountain View Dafna',
     photoAlt: 'The kitchen and dining area',
     home: `${property.nameEn} home page`,
     title: `Prices and availability: ${property.nameEn}`,
     description: property.descriptionEn,
     families: 'Why it suits families',
+    booking: 'How to book',
     checkIn: 'Check-in',
     checkOut: 'Check-out',
     adults: 'Adults',
@@ -277,6 +279,13 @@ export default async function PricesPage({ locale, searchParams }: { locale: Loc
         <p>{text.noPrices}</p>
       )}
 
+      <h2>{text.booking}</h2>
+      <p>{property.onlineBooking[locale]}:</p>
+      <ol>
+        {property.onlineBooking.steps.map((step) => (
+          <li key={step.en}>{step[locale]}</li>
+        ))}
+      </ol>
       <h2>{text.amenities}</h2>
       <ul>
         {property.amenities.map((amenity) => (
