@@ -4,11 +4,12 @@ import { useState, useEffect, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import BookingCalendar from './BookingCalendar'
 import styles from './FloatingAvailability.module.css'
+import type { Locale } from '@/lib/i18n'
 
 /** אירוע שפותח את חלון ההזמנות מכל מקום בדף */
 export const OPEN_BOOKING_EVENT = 'open-booking'
 
-const FloatingAvailabilityContent = () => {
+const FloatingAvailabilityContent = ({ locale }: { locale: Locale }) => {
   const [isOpen, setIsOpen] = useState(false)
   const searchParams = useSearchParams()
 
@@ -51,13 +52,13 @@ const FloatingAvailabilityContent = () => {
         <div className={styles.overlay} onClick={(event) => event.target === event.currentTarget && setIsOpen(false)}>
           <div className={styles.window} role="dialog" aria-modal="true" aria-labelledby="booking-window-title">
             <div className={styles.header}>
-              <h2 id="booking-window-title" className={styles.title}>הזמנה ישירה</h2>
-              <button ref={closeButton} type="button" className={styles.close} onClick={() => setIsOpen(false)} aria-label="סגור">
+              <h2 id="booking-window-title" className={styles.title}>{locale === 'he' ? 'הזמנה ישירה' : 'Book direct'}</h2>
+              <button ref={closeButton} type="button" className={styles.close} onClick={() => setIsOpen(false)} aria-label={locale === 'he' ? 'סגור' : 'Close'}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
               </button>
             </div>
             <div className={styles.body}>
-              <BookingCalendar />
+              <BookingCalendar locale={locale} />
             </div>
           </div>
         </div>
@@ -66,10 +67,10 @@ const FloatingAvailabilityContent = () => {
   )
 }
 
-const FloatingAvailability = () => {
+const FloatingAvailability = ({ locale }: { locale: Locale }) => {
   return (
     <Suspense fallback={null}>
-      <FloatingAvailabilityContent />
+      <FloatingAvailabilityContent locale={locale} />
     </Suspense>
   )
 }

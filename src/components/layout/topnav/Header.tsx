@@ -5,6 +5,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useState } from 'react'
 import { Container } from 'react-bootstrap'
+import { homePath, type Locale } from '@/lib/i18n'
+import { property } from '@/lib/property'
 
 interface MenuItem {
   title: string
@@ -12,12 +14,20 @@ interface MenuItem {
 }
 
 /** ניווט לסקשנים בדף הבית בלבד — בלי קישורי דמו מתבנית */
-const menuData: MenuItem[] = [
-  { title: 'בית', href: '/' },
-  { title: 'גלריה', href: '/#portfolio-gallery' },
-]
+const MENU: Record<Locale, MenuItem[]> = {
+  he: [
+    { title: 'בית', href: '/' },
+    { title: 'גלריה', href: '/#portfolio-gallery' },
+  ],
+  en: [
+    { title: 'Home', href: '/en' },
+    { title: 'Gallery', href: '/en#portfolio-gallery' },
+  ],
+}
 
-const Header = () => {
+const Header = ({ locale }: { locale: Locale }) => {
+  const home = homePath(locale)
+  const name = locale === 'he' ? property.name : property.nameEn
   const { scrollY } = useScrollEvent()
   const [navOpen, setNavOpen] = useState(false)
   const toggleNav = () => setNavOpen(!navOpen)
@@ -27,18 +37,18 @@ const Header = () => {
       <header id="topnav" className={`defaultscroll fixed-top navbar-sticky bg-white border-bottom ${scrollY > 100 && 'darkheader'}`}>
         <Container>
           <div>
-            <Link href="/" className="logo">
-              נוף הרים בדפנה
+            <Link href={home} className="logo">
+              {name}
             </Link>
           </div>
           <div className="menu-extras">
             <div className="menu-item">
               {/* לוגו במובייל במקום כפתור התפריט */}
               <div className="mobile-logo" style={{ display: 'none' }}>
-                <Link href="/">
+                <Link href={home}>
                   <Image
                     src="/photos/logo.png"
-                    alt="נוף הרים בדפנה"
+                    alt={name}
                     width={120}
                     height={60}
                     style={{ objectFit: 'contain', width: '100%' }}
@@ -47,7 +57,7 @@ const Header = () => {
               </div>
               {/* כפתור תפריט (מוסתר במובייל) */}
               <Link
-                href="/"
+                href={home}
                 className={`navbar-toggle ${navOpen ? 'open' : ''}`}
                 onClick={(e) => {
                   e.preventDefault()
@@ -65,7 +75,7 @@ const Header = () => {
           </div>
           <div id="navigation" className={`${navOpen ? 'open' : ''}`}>
             <ul className="navigation-menu">
-              {menuData.map((item) => (
+              {MENU[locale].map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} onClick={() => setNavOpen(false)}>
                     {item.title}

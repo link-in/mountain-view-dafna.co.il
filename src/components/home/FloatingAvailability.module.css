@@ -23,6 +23,10 @@
   animation: rise 0.2s ease-out;
 }
 
+:global(html[lang='en']) .window {
+  direction: ltr;
+}
+
 @keyframes rise {
   from {
     opacity: 0;

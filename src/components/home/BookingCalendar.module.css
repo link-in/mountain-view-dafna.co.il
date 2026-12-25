@@ -12,6 +12,10 @@
   direction: rtl;
 }
 
+:global(html[lang='en']) .calendar {
+  direction: ltr;
+}
+
 .dates {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -57,7 +61,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 3px 14px 3px 4px;
+  padding-block: 3px;
+  padding-inline: 14px 4px;
   border: 1px solid var(--line);
   border-radius: 12px;
 }
@@ -162,11 +167,16 @@
 }
 
 .previous {
-  right: 20px;
+  inset-inline-start: 20px;
 }
 
 .next {
-  left: 20px;
+  inset-inline-end: 20px;
+}
+
+/* The arrows are drawn for Hebrew. */
+:global(html[lang='en']) .nav svg {
+  transform: scaleX(-1);
 }
 
 .month .monthTitle {
@@ -364,8 +374,7 @@
   }
 
   .guest {
-    padding-right: 10px;
-    padding-left: 0;
+    padding-inline: 10px 0;
   }
 
   .stepper button {

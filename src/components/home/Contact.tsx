@@ -1,19 +1,35 @@
 import { Container } from 'react-bootstrap'
 import MdiIcon from './MdiIcon'
 import { property } from '@/lib/property'
+import type { Locale } from '@/lib/i18n'
 
-const Contact = () => (
+const TEXT = {
+  he: {
+    title: 'יצירת קשר',
+    lead: 'שאלות לפני שמזמינים? אנחנו זמינים בטלפון, בוואטסאפ ובמייל.',
+    whatsapp: 'וואטסאפ',
+    phone: property.phone,
+  },
+  en: {
+    title: 'Contact us',
+    lead: 'Questions before you book? Call us, or write on WhatsApp or by email.',
+    whatsapp: 'WhatsApp',
+    phone: property.phoneIntl,
+  },
+}
+
+const Contact = ({ locale }: { locale: Locale }) => (
   <section id="contact-details" className="home-section bg-white">
     <Container>
-      <h2 className="section-title">יצירת קשר</h2>
-      <p className="section-lead">שאלות לפני שמזמינים? אנחנו זמינים בטלפון, בוואטסאפ ובמייל.</p>
+      <h2 className="section-title">{TEXT[locale].title}</h2>
+      <p className="section-lead">{TEXT[locale].lead}</p>
       <ul className="contact-links">
         <li>
           <a href={`tel:${property.phoneIntl}`} >
             <span className="icon-tile">
               <MdiIcon name="phone" />
             </span>
-            <span dir="ltr">{property.phone}</span>
+            <span dir="ltr">{TEXT[locale].phone}</span>
           </a>
         </li>
         <li>
@@ -21,7 +37,7 @@ const Contact = () => (
             <span className="icon-tile">
               <MdiIcon name="whatsapp" />
             </span>
-            וואטסאפ
+            {TEXT[locale].whatsapp}
           </a>
         </li>
         <li>

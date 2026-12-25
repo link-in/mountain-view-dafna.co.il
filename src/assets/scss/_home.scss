@@ -72,6 +72,34 @@
         }
     }
 
+    // Link to the other language, in the top corner
+    .hero-language {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 22px;
+        background: rgba(0, 0, 0, 0.45);
+        color: #fff;
+        font-family: Rubik, sans-serif;
+        font-size: 16px;
+        font-weight: 500;
+        letter-spacing: 0;
+
+        &:hover {
+            background: rgba(0, 0, 0, 0.65);
+        }
+
+        &:focus-visible {
+            outline: 3px solid #fff !important;
+            outline-offset: 2px;
+        }
+    }
+
     .hero-cta {
         min-height: 44px;
         padding: 0 24px;

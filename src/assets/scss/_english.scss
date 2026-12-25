@@ -1,0 +1,49 @@
+//
+// english.scss: the site is laid out for Hebrew. This turns the same layout around for /en.
+//
+
+html[lang='en'] {
+    .home-section,
+    .quick-actions,
+    .glightbox-container .gslide-description {
+        direction: ltr;
+    }
+
+    .quick-actions {
+        @media (min-width: 768px) {
+            right: 30px;
+            left: auto;
+        }
+        @media (max-width: 767.98px) {
+            button,
+            a {
+                gap: 5px;
+                font-size: 14px;
+            }
+            .quick-whatsapp {
+                flex: 1.25;
+            }
+        }
+    }
+
+    // The English name is longer, and shares the bar with the logo on phones
+    #topnav .logo {
+        @media (max-width: 768px) {
+            font-size: 22px;
+        }
+    }
+
+    // The corner that the round buttons leave free
+    .hero-video-toggle {
+        right: auto;
+        left: 16px;
+    }
+}
+
+.footer-language {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #fff;
+    text-decoration: underline !important;
+}

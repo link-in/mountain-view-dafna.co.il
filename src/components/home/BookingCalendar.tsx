@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { getDayAction } from '@/lib/booking/calendarSelection'
 import { property } from '@/lib/property'
+import { dirOf, guestsText, intlLocale, nightsText, rememberBookingLocale, stayProblemText, type Locale } from '@/lib/i18n'
 import CalendarMonth from './CalendarMonth'
 import styles from './BookingCalendar.module.css'
 
@@ -39,12 +40,146 @@ type AvailabilityData = {
 
 const monthKey = (date: Date) => toKey(date).slice(0, 7)
 
-const shortDate = new Intl.DateTimeFormat('he-IL', { weekday: 'short', day: 'numeric', month: 'long' })
-const nightsLabel = (count: number) => (count === 1 ? 'לילה אחד' : `${count} לילות`)
-const guestsLabel = (adults: number, children: number) =>
-  `${adults === 1 ? 'מבוגר אחד' : `${adults} מבוגרים`}${children === 0 ? '' : children === 1 ? ' וילד אחד' : ` ו-${children} ילדים`}`
+const TEXT = {
+  he: {
+    // Dates
+    checkIn: 'כניסה',
+    checkOut: 'יציאה',
+    notChosen: 'טרם נבחר',
+    adults: 'מבוגרים',
+    children: 'ילדים',
+    fewer: (label: string) => `פחות ${label}`,
+    more: (label: string) => `יותר ${label}`,
+    guestsHint: `תינוק עד גיל שנתיים מתארח ללא תשלום, ולא צריך לספור אותו כאן. עד ${property.maxGuests} אורחים ביחידה.`,
+    loadFailed: 'לא הצלחנו לטעון את הזמינות.',
+    retry: 'לנסות שוב',
+    clear: 'ניקוי',
+    chooseCheckIn: 'בחרו תאריך כניסה',
+    chooseCheckOut: (minimum: string) => `בחרו תאריך יציאה${minimum && `, לפחות ${minimum}`}`,
+    minStay: (nights: number) => `בתאריכים האלה אפשר להזמין לפחות ${nights} לילות`,
+    previousMonth: 'לחודש הקודם',
+    nextMonth: 'לחודש הבא',
+    calculating: 'מחשבים מחיר...',
+    priceLater: 'המחיר יוצג אחרי בחירת התאריכים',
+    continue: 'המשך להזמנה',
+    noPrice: 'לא ניתן לחשב מחיר כרגע. נסו שוב בעוד רגע.',
+    // Form
+    backToCalendar: '← חזרה ללוח שנה',
+    details: 'פרטי ההזמנה',
+    nights: 'לילות',
+    guests: 'אורחים',
+    calculatingTotal: 'מחשב מחיר...',
+    total: 'סה"כ',
+    chooseDates: 'בחר תאריכים',
+    extraGuests: (adults: number, children: number) =>
+      `(כולל תוספת עבור ${[adults > 0 && `${adults} מבוגרים נוספים`, children > 0 && `${children} ילדים`].filter(Boolean).join(' + ')})`,
+    firstName: 'שם פרטי *',
+    lastName: 'שם משפחה *',
+    email: 'אימייל *',
+    phone: 'טלפון *',
+    phoneExample: '05xxxxxxxx',
+    notes: 'הערות (אופציונלי)',
+    notesExample: 'מגיעים עם תינוק? בקשות מיוחדות, שעת הגעה משוערת',
+    amount: 'סכום לתשלום',
+    summary: (nights: number, adults: number, children: number) =>
+      `${nights} ${nights === 1 ? 'לילה אחד' : 'לילות'} • ${adults} מבוגרים${children > 0 ? ` • ${children} ילדים` : ''}`,
+    surcharge: 'כולל תוספת אורחים:',
+    cancellation: 'מדיניות ביטולים',
+    hours: `כניסה מ-${property.checkInFrom}, יציאה עד ${property.checkOutBy}. שעות וכללי הבית`,
+    submitting: '⏳ מעביר לתשלום...',
+    pay: '💳 לתשלום מאובטח —',
+    paymentPageError: 'שגיאה ביצירת עמוד תשלום',
+    genericError: 'שגיאה — אנא נסה שוב',
+    // After payment
+    confirmed: 'ההזמנה אושרה!',
+    thanks: (name = '') => `תודה ${name}! קיבלנו את תשלומך בהצלחה.`,
+    bookingNumber: 'מספר הזמנה',
+    paid: 'סכום ששולם',
+    whatsappSent: '📱 הודעת WhatsApp עם פרטי ההזמנה נשלחה לטלפון שלך.',
+    cancelled: 'ביטלת את התשלום',
+    cancelledNote: 'לא בוצע חיוב. התאריכים שבחרת עדיין פנויים.',
+    backToForm: 'חזרה לטופס',
+    paymentError: 'שגיאה בתשלום',
+    paymentErrorNote: 'אירעה שגיאה בעיבוד התשלום.',
+    notCharged: 'לא בוצע חיוב.',
+    tryAgain: 'נסה שוב',
+    paymentWindow: 'עמוד התשלום נפתח בחלון חדש',
+    paymentWindowNote: ['השלם את התשלום בחלון שנפתח.', 'לאחר התשלום תועבר אוטומטית חזרה לאתר.'],
+    openPayment: '💳 פתח את עמוד התשלום',
+  },
+  en: {
+    checkIn: 'Check-in',
+    checkOut: 'Check-out',
+    notChosen: 'Not chosen yet',
+    adults: 'Adults',
+    children: 'Children',
+    fewer: (label: string) => `Fewer ${label.toLowerCase()}`,
+    more: (label: string) => `More ${label.toLowerCase()}`,
+    guestsHint: `A baby up to age 2 stays free and does not need to be counted here. Up to ${property.maxGuests} guests. Prices are in Israeli shekels (₪).`,
+    loadFailed: 'We couldn’t load the availability.',
+    retry: 'Try again',
+    clear: 'Clear',
+    chooseCheckIn: 'Choose a check-in date',
+    chooseCheckOut: (minimum: string) => `Choose a check-out date${minimum && `, at least ${minimum}`}`,
+    minStay: (nights: number) => `The minimum stay on these dates is ${nights} nights`,
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    calculating: 'Calculating the price...',
+    priceLater: 'Choose dates to see the price',
+    continue: 'Continue to booking',
+    noPrice: 'We can’t show a price right now. Please try again in a moment.',
+    backToCalendar: '← Back to the calendar',
+    details: 'Your booking',
+    nights: 'Nights',
+    guests: 'Guests',
+    calculatingTotal: 'Calculating the price...',
+    total: 'Total',
+    chooseDates: 'Choose dates',
+    extraGuests: (adults: number, children: number) =>
+      `(includes ${[adults > 0 && `${adults} extra ${adults === 1 ? 'adult' : 'adults'}`, children > 0 && `${children} extra ${children === 1 ? 'child' : 'children'}`].filter(Boolean).join(' and ')})`,
+    firstName: 'First name *',
+    lastName: 'Last name *',
+    email: 'Email *',
+    phone: 'Phone, with country code *',
+    phoneExample: '+44 7700 900123',
+    notes: 'Notes (optional)',
+    notesExample: 'Coming with a baby? Special requests, estimated arrival time',
+    amount: 'Amount to pay',
+    summary: (nights: number, adults: number, children: number) => `${nightsText('en', nights)} • ${guestsText('en', adults, children)}`,
+    surcharge: 'Includes extra guests:',
+    cancellation: 'Cancellation policy',
+    hours: `Check-in from ${property.checkInFrom}, check-out by ${property.checkOutBy}. Hours and house rules`,
+    submitting: '⏳ Taking you to payment...',
+    pay: '💳 Secure payment:',
+    paymentPageError: 'We couldn’t open the payment page. Please try again, or write to us on WhatsApp.',
+    genericError: 'Something went wrong. Please try again.',
+    confirmed: 'Your booking is confirmed!',
+    thanks: (name = '') => `Thank you ${name}! We received your payment.`,
+    bookingNumber: 'Booking number',
+    paid: 'Amount paid',
+    whatsappSent: '📱 We sent the booking details to your phone on WhatsApp.',
+    cancelled: 'You cancelled the payment',
+    cancelledNote: 'You were not charged. Your dates are still available.',
+    backToForm: 'Back to the form',
+    paymentError: 'Payment problem',
+    paymentErrorNote: 'Something went wrong while processing the payment.',
+    notCharged: 'You were not charged.',
+    tryAgain: 'Try again',
+    paymentWindow: 'The payment page opened in a new window',
+    paymentWindowNote: ['Complete the payment in that window.', 'After paying you will return to the site automatically.'],
+    openPayment: '💳 Open the payment page',
+  },
+}
 
-export default function BookingCalendar() {
+const SHORT_DATE = { weekday: 'short', day: 'numeric', month: 'long' } as const
+
+export default function BookingCalendar({ locale }: { locale: Locale }) {
+  const text = TEXT[locale]
+  const dir = dirOf(locale)
+  const shortDate = new Intl.DateTimeFormat(intlLocale(locale), SHORT_DATE)
+  const numericDate = (date: Date | null) =>
+    date?.toLocaleDateString(intlLocale(locale), locale === 'he' ? undefined : { day: 'numeric', month: 'short', year: 'numeric' })
+
   const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()))
   const [checkInDate, setCheckInDate] = useState<Date | null>(null)
   const [checkOutDate, setCheckOutDate] = useState<Date | null>(null)
@@ -191,7 +326,7 @@ export default function BookingCalendar() {
         setCheckOutDate(date)
         break
       case 'min-stay':
-        setPriceError(`בתאריכים האלה אפשר להזמין לפחות ${action.requiredNights} לילות`)
+        setPriceError(text.minStay(action.requiredNights))
         break
     }
   }
@@ -227,7 +362,7 @@ export default function BookingCalendar() {
         const data = await response.json().catch(() => ({}))
         if (outdated) return
         if (!response.ok) {
-          throw new Error(data?.error || 'לא ניתן לחשב מחיר כרגע. נסו שוב בעוד רגע.')
+          throw new Error(stayProblemText(locale, data, text.noPrice))
         }
 
         setCalculatedPrice(data.price)
@@ -238,7 +373,7 @@ export default function BookingCalendar() {
         // No fallback price: the server is the only source of the amount that will be charged.
         setCalculatedPrice(null)
         setPriceBreakdown(null)
-        setPriceError(error instanceof Error ? error.message : 'לא ניתן לחשב מחיר כרגע')
+        setPriceError(error instanceof Error && !(error instanceof TypeError) ? error.message : text.noPrice)
       } finally {
         if (!outdated) setCalculatingPrice(false)
       }
@@ -249,7 +384,7 @@ export default function BookingCalendar() {
       outdated = true
       clearTimeout(timer)
     }
-  }, [checkInDate, checkOutDate, numAdult, numChild])
+  }, [checkInDate, checkOutDate, numAdult, numChild, locale, text.noPrice])
 
   const handleBookNow = () => {
     if (checkInDate && checkOutDate) {
@@ -304,15 +439,16 @@ export default function BookingCalendar() {
         if (error?.code === 'price_changed' && typeof error.price === 'number') {
           setCalculatedPrice(error.price)
         }
-        throw new Error(error.error || 'שגיאה ביצירת עמוד תשלום')
+        throw new Error(stayProblemText(locale, error, text.paymentPageError))
       }
       
       const { paymentUrl: url } = await response.json()
 
+      rememberBookingLocale(locale)
       // redirect ישיר לקארדקום — הכי אמין לכל מכשיר (כולל מובייל)
       window.location.href = url
     } catch (error) {
-      setBookingError(error instanceof Error ? error.message : 'שגיאה — אנא נסה שוב')
+      setBookingError(error instanceof Error ? error.message : text.genericError)
       setSubmitting(false)
     }
     // Note: setSubmitting(false) is intentionally NOT called on success —
@@ -333,42 +469,42 @@ export default function BookingCalendar() {
   if (paymentStatus === 'success') {
     const r = paymentResult as { guestName?: string; bookingId?: string; checkIn?: string; checkOut?: string; amountPaid?: number } | null
     return (
-      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', direction: 'rtl', textAlign: 'center', padding: '40px 20px' }}>
+      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', direction: dir, textAlign: 'center', padding: '40px 20px' }}>
         <div style={{ width: '80px', height: '80px', background: 'linear-gradient(135deg,#4caf50,#45a049)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '2.5rem', color: 'white', boxShadow: '0 8px 24px rgba(76,175,80,0.3)' }}>✓</div>
-        <h2 style={{ color: '#2e7d32', marginBottom: '8px' }}>ההזמנה אושרה!</h2>
-        <p style={{ color: '#666', marginBottom: '24px' }}>תודה {r?.guestName}! קיבלנו את תשלומך בהצלחה.</p>
+        <h2 style={{ color: '#2e7d32', marginBottom: '8px' }}>{text.confirmed}</h2>
+        <p style={{ color: '#666', marginBottom: '24px' }}>{text.thanks(r?.guestName)}</p>
         {r && (
-          <div style={{ background: '#f1f8e9', border: '2px solid #a5d6a7', borderRadius: '14px', padding: '20px', marginBottom: '24px', textAlign: 'right' }}>
-            {r.bookingId && <div style={{ padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#555' }}>מספר הזמנה</span><strong>{r.bookingId}</strong></div>}
-            {r.checkIn && <div style={{ padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#555' }}>כניסה</span><span>{r.checkIn}</span></div>}
-            {r.checkOut && <div style={{ padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#555' }}>יציאה</span><span>{r.checkOut}</span></div>}
-            {r.amountPaid && <div style={{ padding: '8px 0', display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#555' }}>סכום ששולם</span><strong style={{ color: '#2e7d32' }}>₪{Number(r.amountPaid).toLocaleString()}</strong></div>}
+          <div style={{ background: '#f1f8e9', border: '2px solid #a5d6a7', borderRadius: '14px', padding: '20px', marginBottom: '24px', textAlign: 'start' }}>
+            {r.bookingId && <div style={{ padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#555' }}>{text.bookingNumber}</span><strong>{r.bookingId}</strong></div>}
+            {r.checkIn && <div style={{ padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#555' }}>{text.checkIn}</span><span>{r.checkIn}</span></div>}
+            {r.checkOut && <div style={{ padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#555' }}>{text.checkOut}</span><span>{r.checkOut}</span></div>}
+            {r.amountPaid && <div style={{ padding: '8px 0', display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#555' }}>{text.paid}</span><strong style={{ color: '#2e7d32' }}>₪{Number(r.amountPaid).toLocaleString()}</strong></div>}
           </div>
         )}
-        <p style={{ background: '#fff8e1', border: '1px solid #ffe082', borderRadius: '10px', padding: '12px', fontSize: '0.9rem', color: '#6d4c00' }}>📱 הודעת WhatsApp עם פרטי ההזמנה נשלחה לטלפון שלך.</p>
+        <p style={{ background: '#fff8e1', border: '1px solid #ffe082', borderRadius: '10px', padding: '12px', fontSize: '0.9rem', color: '#6d4c00' }}>{text.whatsappSent}</p>
       </div>
     )
   }
 
   if (paymentStatus === 'cancelled') {
     return (
-      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', direction: 'rtl', textAlign: 'center', padding: '40px 20px' }}>
+      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', direction: dir, textAlign: 'center', padding: '40px 20px' }}>
         <div style={{ width: '80px', height: '80px', background: 'linear-gradient(135deg,#ff9800,#f57c00)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '2.5rem', color: 'white' }}>↩</div>
-        <h2 style={{ color: '#e65100', marginBottom: '8px' }}>ביטלת את התשלום</h2>
-        <p style={{ color: '#666', marginBottom: '24px' }}>לא בוצע חיוב. התאריכים שבחרת עדיין פנויים.</p>
-        <button onClick={() => { setPaymentStatus('idle'); setShowBookingForm(true) }} style={{ background: 'linear-gradient(135deg,#0f766e,#115e59)', color: 'white', border: 'none', padding: '14px 32px', borderRadius: '30px', fontWeight: 600, cursor: 'pointer', fontSize: '1rem' }}>חזרה לטופס</button>
+        <h2 style={{ color: '#e65100', marginBottom: '8px' }}>{text.cancelled}</h2>
+        <p style={{ color: '#666', marginBottom: '24px' }}>{text.cancelledNote}</p>
+        <button onClick={() => { setPaymentStatus('idle'); setShowBookingForm(true) }} style={{ background: 'linear-gradient(135deg,#0f766e,#115e59)', color: 'white', border: 'none', padding: '14px 32px', borderRadius: '30px', fontWeight: 600, cursor: 'pointer', fontSize: '1rem' }}>{text.backToForm}</button>
       </div>
     )
   }
 
   if (paymentStatus === 'error') {
     return (
-      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', direction: 'rtl', textAlign: 'center', padding: '40px 20px' }}>
+      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', direction: dir, textAlign: 'center', padding: '40px 20px' }}>
         <div style={{ width: '80px', height: '80px', background: 'linear-gradient(135deg,#ef5350,#c62828)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '2.5rem', color: 'white' }}>✗</div>
-        <h2 style={{ color: '#c62828', marginBottom: '8px' }}>שגיאה בתשלום</h2>
-        <p style={{ color: '#666', marginBottom: '8px' }}>{(paymentResult as { error?: string } | null)?.error ?? 'אירעה שגיאה בעיבוד התשלום.'}</p>
-        <p style={{ color: '#888', fontSize: '0.9rem', marginBottom: '24px' }}>לא בוצע חיוב.</p>
-        <button onClick={() => { setPaymentStatus('idle'); setShowBookingForm(true) }} style={{ background: 'linear-gradient(135deg,#0f766e,#115e59)', color: 'white', border: 'none', padding: '14px 32px', borderRadius: '30px', fontWeight: 600, cursor: 'pointer', fontSize: '1rem' }}>נסה שוב</button>
+        <h2 style={{ color: '#c62828', marginBottom: '8px' }}>{text.paymentError}</h2>
+        <p style={{ color: '#666', marginBottom: '8px' }}>{(paymentResult as { error?: string } | null)?.error ?? text.paymentErrorNote}</p>
+        <p style={{ color: '#888', fontSize: '0.9rem', marginBottom: '24px' }}>{text.notCharged}</p>
+        <button onClick={() => { setPaymentStatus('idle'); setShowBookingForm(true) }} style={{ background: 'linear-gradient(135deg,#0f766e,#115e59)', color: 'white', border: 'none', padding: '14px 32px', borderRadius: '30px', fontWeight: 600, cursor: 'pointer', fontSize: '1rem' }}>{text.tryAgain}</button>
       </div>
     )
   }
@@ -376,12 +512,12 @@ export default function BookingCalendar() {
   // שלב 3 — ממתין לחזרה מדף התשלום (נפתח בחלון חדש)
   if (paymentUrl) {
     return (
-      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', direction: 'rtl', textAlign: 'center', padding: '40px 20px' }}>
+      <div style={{ width: '100%', maxWidth: '600px', margin: '0 auto', direction: dir, textAlign: 'center', padding: '40px 20px' }}>
         <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🔒</div>
-        <h3 style={{ color: '#333', marginBottom: '12px' }}>עמוד התשלום נפתח בחלון חדש</h3>
+        <h3 style={{ color: '#333', marginBottom: '12px' }}>{text.paymentWindow}</h3>
         <p style={{ color: '#666', marginBottom: '28px', lineHeight: 1.6 }}>
-          השלם את התשלום בחלון שנפתח.<br />
-          לאחר התשלום תועבר אוטומטית חזרה לאתר.
+          {text.paymentWindowNote[0]}<br />
+          {text.paymentWindowNote[1]}
         </p>
         <button
           onClick={() => window.open(paymentUrl, '_blank')}
@@ -399,13 +535,13 @@ export default function BookingCalendar() {
             width: '100%',
           }}
         >
-          💳 פתח את עמוד התשלום
+          {text.openPayment}
         </button>
         <button
           onClick={() => { setPaymentUrl(null); setShowBookingForm(true) }}
           style={{ background: 'transparent', border: '2px solid #0f766e', color: '#0f766e', padding: '10px 24px', borderRadius: '25px', fontWeight: 600, cursor: 'pointer', fontSize: '0.95rem' }}
         >
-          ← חזרה לטופס
+          ← {text.backToForm}
         </button>
       </div>
     )
@@ -418,7 +554,7 @@ export default function BookingCalendar() {
         maxWidth: '640px',
         margin: '0 auto',
         padding: '20px',
-        direction: 'rtl'
+        direction: dir
       }}>
         <button 
           onClick={() => setShowBookingForm(false)}
@@ -435,7 +571,7 @@ export default function BookingCalendar() {
             transition: 'all 0.3s'
           }}
         >
-          ← חזרה ללוח שנה
+          {text.backToCalendar}
         </button>
         
         <div style={{
@@ -446,7 +582,7 @@ export default function BookingCalendar() {
           marginBottom: '25px',
           boxShadow: '0 10px 30px rgba(15, 118, 110, 0.3)'
         }}>
-          <h3 style={{ margin: '0 0 20px 0', fontSize: '1.4rem', textAlign: 'center' }}>פרטי ההזמנה</h3>
+          <h3 style={{ margin: '0 0 20px 0', fontSize: '1.4rem', textAlign: 'center' }}>{text.details}</h3>
           <div style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
@@ -456,16 +592,16 @@ export default function BookingCalendar() {
             borderRadius: '10px'
           }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-              <strong>כניסה:</strong> {checkInDate?.toLocaleDateString('he-IL')}
+              <strong>{text.checkIn}:</strong> {numericDate(checkInDate)}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-              <strong>יציאה:</strong> {checkOutDate?.toLocaleDateString('he-IL')}
+              <strong>{text.checkOut}:</strong> {numericDate(checkOutDate)}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-              <strong>לילות:</strong> {nights}
+              <strong>{text.nights}:</strong> {nights}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-              <strong>אורחים:</strong> {guestsLabel(numAdult, numChild)}
+              <strong>{text.guests}:</strong> {guestsText(locale, numAdult, numChild)}
             </div>
             <div style={{
               gridColumn: '1 / -1',
@@ -477,22 +613,20 @@ export default function BookingCalendar() {
               fontWeight: 700
             }}>
               {calculatingPrice ? (
-                <><strong>מחשב מחיר...</strong></>
+                <><strong>{text.calculatingTotal}</strong></>
               ) : calculatedPrice !== null ? (
                 <>
-                  <strong>סה"כ:</strong> ₪{calculatedPrice.toLocaleString()}
+                  <strong>{text.total}:</strong> ₪{calculatedPrice.toLocaleString()}
                   {priceBreakdown && priceBreakdown.totalSurcharge > 0 && (
                     <div style={{ fontSize: '0.85rem', fontWeight: 400, marginTop: '5px', opacity: 0.9 }}>
-                      (כולל תוספת עבור {priceBreakdown.extraAdults > 0 && `${priceBreakdown.extraAdults} מבוגרים נוספים`}
-                      {priceBreakdown.extraAdults > 0 && priceBreakdown.extraChildren > 0 && ' + '}
-                      {priceBreakdown.extraChildren > 0 && `${priceBreakdown.extraChildren} ילדים`})
+                      {text.extraGuests(priceBreakdown.extraAdults, priceBreakdown.extraChildren)}
                     </div>
                   )}
                 </>
               ) : priceError ? (
                 <span style={{ fontSize: '1rem', fontWeight: 600 }}>{priceError}</span>
               ) : (
-                <><strong>בחר תאריכים</strong></>
+                <><strong>{text.chooseDates}</strong></>
               )}
             </div>
           </div>
@@ -506,7 +640,7 @@ export default function BookingCalendar() {
         }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '20px' }}>
             <div style={{ marginBottom: '20px' }}>
-              <label htmlFor="booking-firstName" style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>שם פרטי *</label>
+              <label htmlFor="booking-firstName" style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>{text.firstName}</label>
               <input
                 id="booking-firstName"
                 name="firstName"
@@ -527,7 +661,7 @@ export default function BookingCalendar() {
               />
             </div>
             <div style={{ marginBottom: '20px' }}>
-              <label htmlFor="booking-lastName" style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>שם משפחה *</label>
+              <label htmlFor="booking-lastName" style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>{text.lastName}</label>
               <input
                 id="booking-lastName"
                 name="lastName"
@@ -550,7 +684,7 @@ export default function BookingCalendar() {
           </div>
 
           <div style={{ marginBottom: '20px' }}>
-            <label htmlFor="booking-email" style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>אימייל *</label>
+            <label htmlFor="booking-email" style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>{text.email}</label>
             <input
               id="booking-email"
               name="email"
@@ -572,7 +706,7 @@ export default function BookingCalendar() {
           </div>
 
           <div style={{ marginBottom: '20px' }}>
-            <label htmlFor="booking-phone" style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>טלפון *</label>
+            <label htmlFor="booking-phone" style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>{text.phone}</label>
             <input
               id="booking-phone"
               name="phone"
@@ -581,7 +715,7 @@ export default function BookingCalendar() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              placeholder="05xxxxxxxx"
+              placeholder={text.phoneExample}
               style={{
                 width: '100%',
                 padding: '14px 16px',
@@ -595,14 +729,14 @@ export default function BookingCalendar() {
           </div>
 
           <div style={{ marginBottom: '20px' }}>
-            <label htmlFor="booking-notes" style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>הערות (אופציונלי)</label>
+            <label htmlFor="booking-notes" style={{ display: 'block', marginBottom: '10px', fontWeight: 600, color: '#333', fontSize: '0.95rem' }}>{text.notes}</label>
             <textarea
               id="booking-notes"
               name="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              placeholder="מגיעים עם תינוק? בקשות מיוחדות, שעת הגעה משוערת"
+              placeholder={text.notesExample}
               style={{
                 width: '100%',
                 padding: '14px 16px',
@@ -643,7 +777,7 @@ export default function BookingCalendar() {
               border: '2px solid #0f766e'
             }}>
               <div style={{ fontSize: '0.95rem', color: '#666', marginBottom: '8px' }}>
-                סכום לתשלום
+                {text.amount}
               </div>
               <div style={{ 
                 fontSize: '2.2rem', 
@@ -655,11 +789,10 @@ export default function BookingCalendar() {
               </div>
               {priceBreakdown && (
                 <div style={{ fontSize: '0.85rem', color: '#888' }}>
-                  {nights} {nights === 1 ? 'לילה אחד' : 'לילות'} • {priceBreakdown.numAdult} מבוגרים
-                  {priceBreakdown.numChild > 0 && ` • ${priceBreakdown.numChild} ילדים`}
+                  {text.summary(nights, priceBreakdown.numAdult, priceBreakdown.numChild)}
                   {priceBreakdown.totalSurcharge > 0 && (
                     <div style={{ marginTop: '5px', color: '#0f766e' }}>
-                      כולל תוספת אורחים: ₪{priceBreakdown.totalSurcharge.toLocaleString()}
+                      {text.surcharge} ₪{priceBreakdown.totalSurcharge.toLocaleString()}
                     </div>
                   )}
                 </div>
@@ -668,21 +801,21 @@ export default function BookingCalendar() {
           )}
 
           <div style={{ marginBottom: '12px', color: '#444', fontSize: '0.95rem' }}>
-            <strong>מדיניות ביטולים</strong>
-            <ul style={{ margin: '6px 0 0', paddingRight: '20px', paddingLeft: 0 }}>
+            <strong>{text.cancellation}</strong>
+            <ul style={{ margin: '6px 0 0', paddingInlineStart: '20px' }}>
               {property.cancellationPolicy.map((term) => (
-                <li key={term.en}>{term.he}</li>
+                <li key={term.en}>{term[locale]}</li>
               ))}
             </ul>
           </div>
 
           <details style={{ marginBottom: '16px', color: '#444', fontSize: '0.95rem' }}>
             <summary style={{ cursor: 'pointer' }}>
-              כניסה מ-{property.checkInFrom}, יציאה עד {property.checkOutBy}. שעות וכללי הבית
+              {text.hours}
             </summary>
-            <ul style={{ margin: '10px 0 0', paddingRight: '20px', paddingLeft: 0 }}>
+            <ul style={{ margin: '10px 0 0', paddingInlineStart: '20px' }}>
               {property.houseRules.map((rule) => (
-                <li key={rule.en}>{rule.he}</li>
+                <li key={rule.en}>{rule[locale]}</li>
               ))}
             </ul>
           </details>
@@ -708,7 +841,7 @@ export default function BookingCalendar() {
               opacity: (submitting || calculatedPrice === null || calculatingPrice) ? 0.5 : 1
             }}
           >
-            {submitting ? '⏳ מעביר לתשלום...' : `💳 לתשלום מאובטח — ₪${displayPrice.toLocaleString()}`}
+            {submitting ? text.submitting : `${text.pay} ₪${displayPrice.toLocaleString()}`}
           </button>
         </form>
       </div>
@@ -725,49 +858,49 @@ export default function BookingCalendar() {
   const rangeEnd = checkOutDate ?? (hoveredDate && dayAction(hoveredDate).type === 'check-out' ? hoveredDate : null)
   const minStay = checkInDate ? availabilityMap[toKey(checkInDate)]?.minStay || 1 : 1
   const hint = !checkInDate
-    ? 'בחרו תאריך כניסה'
+    ? text.chooseCheckIn
     : !checkOutDate
-      ? `בחרו תאריך יציאה${minStay > 1 ? `, לפחות ${nightsLabel(minStay)}` : ''}`
-      : nightsLabel(nights)
+      ? text.chooseCheckOut(minStay > 1 ? nightsText(locale, minStay) : '')
+      : nightsText(locale, nights)
 
   return (
     <div className={styles.calendar}>
       <div className={styles.dates}>
-        {([['כניסה', checkInDate, !checkInDate], ['יציאה', checkOutDate, !!checkInDate && !checkOutDate]] as const).map(([label, date, active]) => (
+        {([[text.checkIn, checkInDate, !checkInDate], [text.checkOut, checkOutDate, !!checkInDate && !checkOutDate]] as const).map(([label, date, active]) => (
           <div key={label} className={`${styles.date} ${active ? styles.dateActive : ''}`}>
             <span className={styles.dateLabel}>{label}</span>
-            <span className={`${styles.dateValue} ${date ? '' : styles.dateEmpty}`}>{date ? shortDate.format(date) : 'טרם נבחר'}</span>
+            <span className={`${styles.dateValue} ${date ? '' : styles.dateEmpty}`}>{date ? shortDate.format(date) : text.notChosen}</span>
           </div>
         ))}
       </div>
 
       <div className={styles.guests}>
         {([
-          ['מבוגרים', numAdult, setNumAdult, 1],
-          ['ילדים', numChild, setNumChild, 0],
+          [text.adults, numAdult, setNumAdult, 1],
+          [text.children, numChild, setNumChild, 0],
         ] as const).map(([label, count, setCount, min]) => (
           <div key={label} className={styles.guest} role="group" aria-label={label}>
             <span className={styles.guestLabel}>{label}</span>
             <span className={styles.stepper}>
-              <button type="button" aria-label={`פחות ${label}`} disabled={count <= min} onClick={() => setCount(count - 1)}>−</button>
+              <button type="button" aria-label={text.fewer(label)} disabled={count <= min} onClick={() => setCount(count - 1)}>−</button>
               <output aria-live="polite">{count}</output>
-              <button type="button" aria-label={`יותר ${label}`} disabled={numAdult + numChild >= property.maxGuests} onClick={() => setCount(count + 1)}>+</button>
+              <button type="button" aria-label={text.more(label)} disabled={numAdult + numChild >= property.maxGuests} onClick={() => setCount(count + 1)}>+</button>
             </span>
           </div>
         ))}
-        <p className={styles.guestsHint}>תינוק עד גיל שנתיים מתארח ללא תשלום, ולא צריך לספור אותו כאן. עד {property.maxGuests} אורחים ביחידה.</p>
+        <p className={styles.guestsHint}>{text.guestsHint}</p>
       </div>
 
       <div className={styles.status}>
         {loadFailed ? (
           <>
-            <span role="alert" className={styles.error}>לא הצלחנו לטעון את הזמינות.</span>
-            <button type="button" className={styles.textButton} onClick={() => setLoadFailed(false)}>לנסות שוב</button>
+            <span role="alert" className={styles.error}>{text.loadFailed}</span>
+            <button type="button" className={styles.textButton} onClick={() => setLoadFailed(false)}>{text.retry}</button>
           </>
         ) : (
           <>
             {priceError ? <span role="alert" className={styles.error}>{priceError}</span> : <span role="status">{hint}</span>}
-            {checkInDate && <button type="button" className={styles.textButton} onClick={clearDates}>ניקוי</button>}
+            {checkInDate && <button type="button" className={styles.textButton} onClick={clearDates}>{text.clear}</button>}
           </>
         )}
       </div>
@@ -776,6 +909,7 @@ export default function BookingCalendar() {
         {[currentMonth, addMonths(currentMonth, 1)].map((month) => (
           <CalendarMonth
             key={monthKey(month)}
+            locale={locale}
             month={month}
             loading={!loadFailed && !loadedMonths.has(monthKey(month))}
             toKey={toKey}
@@ -792,7 +926,7 @@ export default function BookingCalendar() {
         <button
           type="button"
           className={`${styles.nav} ${styles.previous}`}
-          aria-label="לחודש הקודם"
+          aria-label={text.previousMonth}
           disabled={!canGoBackward()}
           onClick={() => setCurrentMonth(addMonths(currentMonth, -1))}
         >
@@ -801,7 +935,7 @@ export default function BookingCalendar() {
         <button
           type="button"
           className={`${styles.nav} ${styles.next}`}
-          aria-label="לחודש הבא"
+          aria-label={text.nextMonth}
           onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
@@ -811,14 +945,14 @@ export default function BookingCalendar() {
       <div className={styles.footer}>
         <div aria-live="polite">
           {calculatingPrice ? (
-            <div className={styles.totalNote}>מחשבים מחיר...</div>
+            <div className={styles.totalNote}>{text.calculating}</div>
           ) : checkOutDate && calculatedPrice !== null ? (
             <>
               <div className={styles.total}>₪{calculatedPrice.toLocaleString()}</div>
-              <div className={styles.totalNote}>{nightsLabel(nights)}, {guestsLabel(numAdult, numChild)}</div>
+              <div className={styles.totalNote}>{nightsText(locale, nights)}, {guestsText(locale, numAdult, numChild)}</div>
             </>
           ) : (
-            <div className={styles.totalNote}>המחיר יוצג אחרי בחירת התאריכים</div>
+            <div className={styles.totalNote}>{text.priceLater}</div>
           )}
         </div>
         <button
@@ -827,7 +961,7 @@ export default function BookingCalendar() {
           onClick={handleBookNow}
           disabled={!checkOutDate || calculatingPrice || calculatedPrice === null}
         >
-          המשך להזמנה
+          {text.continue}
         </button>
       </div>
     </div>

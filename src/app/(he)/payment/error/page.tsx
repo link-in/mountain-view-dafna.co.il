@@ -2,8 +2,31 @@
 
 import { useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useBookingLocale } from '@/hook/useBookingLocale'
+import { dirOf } from '@/lib/i18n'
+
+const TEXT = {
+  he: {
+    failed: 'התשלום נכשל',
+    failedCode: (code: string) => `התשלום נכשל (קוד: ${code})`,
+    notProcessed: 'לא הצלחנו לעבד את התשלום שלך.',
+    notCharged: 'לא בוצע חיוב בכרטיס האשראי שלך.',
+    code: 'קוד שגיאה:',
+    next: 'ניתן לסגור חלון זה ולנסות שוב.',
+  },
+  en: {
+    failed: 'The payment failed',
+    failedCode: (code: string) => `The payment failed (code: ${code})`,
+    notProcessed: 'We couldn’t process your payment.',
+    notCharged: 'Your card was not charged.',
+    code: 'Error code:',
+    next: 'You can close this window and try again.',
+  },
+}
 
 function PaymentErrorContent() {
+  const locale = useBookingLocale()
+  const text = TEXT[locale]
   const searchParams = useSearchParams()
   const errorCode = searchParams.get('errorCode') ?? ''
 
@@ -11,19 +34,19 @@ function PaymentErrorContent() {
     if (window.self !== window.top) {
       window.parent.postMessage({
         type: 'payment-error',
-        error: errorCode ? `התשלום נכשל (קוד: ${errorCode})` : 'התשלום נכשל',
+        error: errorCode ? text.failedCode(errorCode) : text.failed,
       }, '*')
     }
-  }, [errorCode])
+  }, [errorCode, text])
 
   return (
-    <div style={{
+    <div lang={locale} style={{
       minHeight: '100vh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      direction: 'rtl',
+      direction: dirOf(locale),
       padding: '24px',
     }}>
       <div style={{
@@ -52,13 +75,13 @@ function PaymentErrorContent() {
         </div>
 
         <h1 style={{ fontSize: '1.8rem', fontWeight: 700, color: '#c62828', marginBottom: '12px' }}>
-          התשלום נכשל
+          {text.failed}
         </h1>
 
         <p style={{ color: '#666', fontSize: '1.05rem', marginBottom: '16px', lineHeight: 1.6 }}>
-          לא הצלחנו לעבד את התשלום שלך.
+          {text.notProcessed}
           <br />
-          לא בוצע חיוב בכרטיס האשראי שלך.
+          {text.notCharged}
         </p>
 
         {errorCode && errorCode !== '000' && (
@@ -71,12 +94,12 @@ function PaymentErrorContent() {
             color: '#b71c1c',
             marginBottom: '24px',
           }}>
-            קוד שגיאה: {errorCode}
+            {text.code} {errorCode}
           </p>
         )}
 
         <p style={{ color: '#888', fontSize: '0.9rem' }}>
-          ניתן לסגור חלון זה ולנסות שוב.
+          {text.next}
         </p>
       </div>
     </div>

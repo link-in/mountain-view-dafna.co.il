@@ -16,6 +16,31 @@ $text: #45525a;
     }
 }
 
+// The arrows of a carousel, on wide screens
+.carousel-arrows {
+    gap: 8px;
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        border: 1px solid #e5e7eb;
+        border-radius: 50%;
+        background: #fff;
+        color: #374151;
+        font-size: 20px;
+        &:hover {
+            background: #f3f4f6;
+        }
+        &:focus-visible {
+            outline: 3px solid $brand !important;
+            outline-offset: 2px;
+        }
+    }
+}
+
 .section-head {
     display: flex;
     justify-content: space-between;
@@ -139,7 +164,8 @@ $text: #45525a;
     background: #e8f5f3;
     ul {
         margin: 0;
-        padding: 0 20px 0 0;
+        padding: 0;
+        padding-inline-start: 20px;
         color: #333;
         font-size: 17px;
         line-height: 1.7;

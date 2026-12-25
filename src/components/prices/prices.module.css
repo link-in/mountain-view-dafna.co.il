@@ -5,7 +5,7 @@
   font-family: var(--font-rubik), sans-serif;
   font-size: 17px;
   line-height: 1.7;
-  text-align: right;
+  text-align: start;
 }
 
 .page h1 {
@@ -25,8 +25,11 @@
   color: #0f766e;
 }
 
-.page section[lang='en'] {
-  text-align: left;
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
 }
 
 .form {

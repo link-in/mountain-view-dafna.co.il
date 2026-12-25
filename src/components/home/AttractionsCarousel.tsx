@@ -4,6 +4,8 @@ import React, { useRef, useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import { Container } from 'react-bootstrap'
 import { Icon } from '@iconify/react'
+import CarouselArrows from './CarouselArrows'
+import { dirOf, type Locale } from '@/lib/i18n'
 
 interface Attraction {
   id: number
@@ -12,6 +14,7 @@ interface Attraction {
   image: string
   description: string
   wazeQuery: string
+  en: { title: string; distance: string; description: string }
 }
 
 // רשימת אטרקציות עם תיאורים ארוכים יותר
@@ -22,7 +25,12 @@ const attractions: Attraction[] = [
     distance: "5 דק' נסיעה", 
     image: "/photos/snir_nature_reserve.jpg",
     description: "נחל שניר הוא אחד משלושת מקורות הירדן, זורם כל השנה במים צלולים וקרים. הנחל מציע מסלולי הליכה מרהיבים בין עצי ערבה וצמחייה עשירה, בריכות טבעיות לשחייה, ואזורי פיקניק מוצלים. זהו מקום מושלם למשפחות המחפשות רגיעה וקרבה לטבע. הנחל מתאים גם לטיולי משפחות עם ילדים, עם שבילים נוחים ונגישים.",
-    wazeQuery: "נחל%20שניר"
+    wazeQuery: "נחל%20שניר",
+    en: {
+      title: 'Snir Stream (Hasbani)',
+      distance: '5 min by car',
+      description: 'One of the three sources of the Jordan River, with clear, cold water all year round. Walking trails run between willows and lush greenery, with natural pools and shady picnic spots. A relaxing day in nature, with easy paths that suit families with children.',
+    },
   },
   { 
     id: 2, 
@@ -30,7 +38,12 @@ const attractions: Attraction[] = [
     distance: "3 דק' נסיעה", 
     image: "/photos/tel_dan_nature_reserve.jpg",
     description: "אחת השמורות היפות בישראל, הנמצאת במרחק הליכה קצר מדפנה. בשמורה תמצאו את נהר הדן השוצף, \"בריכת השכשוך\" המפורסמת, ותל ארכיאולוגי מרתק. מסלול הליכה מוצל ונגיש שמתאים לכל הגילאים. גן עדן של מים זורמים ועצי ענק - מקום מושלם למשפחות, חובבי טבע וצילום.",
-    wazeQuery: "שמורת%20תל%20דן"
+    wazeQuery: "שמורת%20תל%20דן",
+    en: {
+      title: 'Tel Dan Nature Reserve',
+      distance: '3 min by car',
+      description: 'One of the most beautiful reserves in Israel, right next to Dafna. You will find the rushing Dan River, a well-known wading pool and a fascinating archaeological mound. The trail is shaded and suits all ages, with flowing water and giant trees all the way.',
+    },
   },
   { 
     id: 3, 
@@ -38,7 +51,12 @@ const attractions: Attraction[] = [
     distance: "10 דק' נסיעה", 
     image: "/photos/kayak_kfar_blum.jpg",
     description: "האטרקציה המובילה בצפון לשייט קיאקים ורפטינג בנהר הירדן. תוכלו לבחור בין מסלול משפחתי רגוע ופסטורלי לבין מסלול אתגרי הכולל מפלים וזרימה חזקה. במקום תמצאו גם את פארק \"טופ-רופ\" הכולל חבלים, קיר טיפוס ואומגה למים. מתאים למשפחות, זוגות וקבוצות (מגובה 1 מטר במסלול הרגיל).",
-    wazeQuery: "קייקי%20כפר%20בלום"
+    wazeQuery: "קייקי%20כפר%20בלום",
+    en: {
+      title: 'Kfar Blum Kayaks',
+      distance: '10 min by car',
+      description: 'The best-known place in the north for kayaking and rafting on the Jordan River. Choose a calm family route or a challenging one with small falls and a strong current. There is also a rope park with a climbing wall and a zip line over the water. Good for families, couples and groups (from 1 meter tall on the regular route).',
+    },
   },
   { 
     id: 4, 
@@ -46,7 +64,12 @@ const attractions: Attraction[] = [
     distance: "15 דק' נסיעה", 
     image: "/photos/nimrod_fortress.jpg",
     description: "מבצר צלבני מרשים מהמאה ה-12, השוכן על פסגת הר בגובה 800 מטר ומציע נוף פנורמי מרהיב על כל הגולן והחרמון. המבצר הוא אחד מהמבצרים השמורים ביותר בישראל ומציע טיול מרתק בין אולמות, מגדלים, ושרידים היסטוריים. הנוף מהמבצר הוא אחד מהיפים ביותר בישראל, עם תצפית על הר החרמון, הגולן, והגליל העליון.",
-    wazeQuery: "מבצר%20נמרוד"
+    wazeQuery: "מבצר%20נמרוד",
+    en: {
+      title: 'Nimrod Fortress',
+      distance: '15 min by car',
+      description: 'An impressive medieval fortress on a ridge about 800 meters high, and one of the best preserved in Israel. Walk between halls, towers and historic remains, with a sweeping view of Mount Hermon, the Golan Heights and the Upper Galilee.',
+    },
   },
   { 
     id: 5, 
@@ -54,21 +77,37 @@ const attractions: Attraction[] = [
     distance: "20 דק' נסיעה", 
     image: "/photos/hula_agmon.jpg",
     description: "שמורת טבע ייחודית המהווה תחנת עצירה חשובה לעופות נודדים. האגמון מציע מסלולי הליכה וטיולי אופניים, תצפיות ציפורים, ונופים מרהיבים של מים וצמחייה. זהו מקום מושלם לחובבי טבע וצפרות, עם מגוון רחב של בעלי חיים וצמחייה ייחודית. האגמון מתאים לכל המשפחה ומציע פעילויות מגוונות לכל הגילאים.",
-    wazeQuery: "אגמון%20החולה"
+    wazeQuery: "אגמון%20החולה",
+    en: {
+      title: 'Agamon Hula',
+      distance: '20 min by car',
+      description: 'A unique nature site and an important stop for migrating birds. Explore it on foot or by bike, watch the birds and enjoy the wide views of water and greenery. A great place for nature lovers and birdwatchers, with activities for all ages.',
+    },
   },
 ]
 
-const AttractionsCarousel = () => {
+const TEXT = {
+  he: {
+    title: 'אטרקציות באזור',
+    lead: 'האזור שלנו מציע מגוון רחב של אטרקציות ופעילויות לכל המשפחה',
+    close: 'סגור',
+    fromUnit: (distance: string) => `${distance} מהיחידה`,
+    navigate: 'נווט ב-Waze',
+  },
+  en: {
+    title: 'Things to do nearby',
+    lead: 'Nature, water and history for the whole family, all a short drive away',
+    close: 'Close',
+    fromUnit: (distance: string) => `${distance} from the apartment`,
+    navigate: 'Navigate with Waze',
+  },
+}
+
+const AttractionsCarousel = ({ locale }: { locale: Locale }) => {
+  const text = TEXT[locale]
+  const items = locale === 'he' ? attractions : attractions.map((item) => ({ ...item, ...item.en }))
   const scrollRef = useRef<HTMLDivElement>(null)
   const [selectedAttraction, setSelectedAttraction] = useState<Attraction | null>(null)
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const { scrollLeft, clientWidth } = scrollRef.current
-      const scrollTo = direction === 'left' ? scrollLeft - clientWidth / 2 : scrollLeft + clientWidth / 2
-      scrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' })
-    }
-  }
 
   const openModal = (attraction: Attraction) => {
     setSelectedAttraction(attraction)
@@ -107,64 +146,11 @@ const AttractionsCarousel = () => {
       <Container>
         <div className="section-head">
           <div>
-            <h2 className="section-title">אטרקציות באזור</h2>
-            <p className="section-lead">
-              האזור שלנו מציע מגוון רחב של אטרקציות ופעילויות לכל המשפחה
-            </p>
+            <h2 className="section-title">{text.title}</h2>
+            <p className="section-lead">{text.lead}</p>
           </div>
           
-          {/* כפתורי ניווט למחשב */}
-          <div 
-            style={{
-              gap: '8px',
-            }}
-            className="d-none d-md-flex"
-          >
-            <button 
-              onClick={() => scroll('left')} 
-              style={{
-                padding: '12px',
-                borderRadius: '50%',
-                border: '1px solid #e5e7eb',
-                background: 'white',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#f3f4f6'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'white'
-              }}
-            >
-              <Icon icon="mdi:chevron-right" style={{ fontSize: '20px', color: '#374151' }} />
-            </button>
-            <button 
-              onClick={() => scroll('right')} 
-              style={{
-                padding: '12px',
-                borderRadius: '50%',
-                border: '1px solid #e5e7eb',
-                background: 'white',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#f3f4f6'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'white'
-              }}
-            >
-              <Icon icon="mdi:chevron-left" style={{ fontSize: '20px', color: '#374151' }} />
-            </button>
-          </div>
+          <CarouselArrows target={scrollRef} locale={locale} />
         </div>
 
         {/* הקרוסלה */}
@@ -182,7 +168,7 @@ const AttractionsCarousel = () => {
           }}
           className="attractions-carousel"
         >
-          {attractions.map((item) => (
+          {items.map((item) => (
             <div 
               key={item.id}
               onClick={() => openModal(item)}
@@ -243,7 +229,7 @@ const AttractionsCarousel = () => {
                   right: 0,
                   padding: '24px',
                   color: 'white',
-                  textAlign: 'right',
+                  textAlign: 'start',
                 }}
               >
                 <span 
@@ -317,7 +303,7 @@ const AttractionsCarousel = () => {
               display: 'flex',
               flexDirection: 'column',
               animation: 'slideInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-              direction: 'rtl',
+              direction: dirOf(locale),
             }}
           >
             {/* כפתור סגירה */}
@@ -326,7 +312,7 @@ const AttractionsCarousel = () => {
               style={{
                 position: 'absolute',
                 top: '16px',
-                left: '16px',
+                insetInlineEnd: '16px',
                 width: '40px',
                 height: '40px',
                 borderRadius: '50%',
@@ -348,7 +334,7 @@ const AttractionsCarousel = () => {
                 e.currentTarget.style.background = 'rgba(255, 255, 255, 0.9)'
                 e.currentTarget.style.transform = 'scale(1)'
               }}
-              aria-label="סגור"
+              aria-label={text.close}
             >
               <Icon icon="mdi:close" style={{ fontSize: '24px', color: '#374151' }} />
             </button>
@@ -411,7 +397,7 @@ const AttractionsCarousel = () => {
                     fontWeight: '500',
                   }}
                 >
-                  {selectedAttraction.distance} מהיחידה
+                  {text.fromUnit(selectedAttraction.distance)}
                 </span>
               </div>
 
@@ -459,7 +445,7 @@ const AttractionsCarousel = () => {
                 }}
               >
                 <Icon icon="mdi:waze" style={{ fontSize: '24px' }} />
-                <span>נווט ב-Waze</span>
+                <span>{text.navigate}</span>
               </button>
             </div>
           </div>
