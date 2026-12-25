@@ -20,6 +20,8 @@ export async function GET() {
 
 ${property.description}
 
+**${property.onlineBooking.en}.** ${property.onlineBooking.he}.
+
 Guest rating: ${property.airbnbRating} out of 5 on [Airbnb](${property.airbnbUrl})
 
 ## Why it suits families
@@ -49,7 +51,10 @@ To get the exact total and availability for specific dates, open one of these li
 - JSON: ${SITE_URL}/api/public/calculate-price?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&numAdult=2&numChild=0
 - If the dates are taken or too short, they answer with the reason and the closest free dates
 
-## Booking
+## How to book online
+${property.onlineBooking.steps.map((s, i) => `${i + 1}. ${s.en} (${s.he})`).join('\n')}
+
+A link with the dates and guests filled in opens the booking calendar at the final price. The guest then enters their details and pays:
 - Book and pay directly, in English: ${SITE_URL}/en?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0
 - Book and pay directly, in Hebrew: ${SITE_URL}/?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0
 - Phone or WhatsApp: ${property.phoneIntl}

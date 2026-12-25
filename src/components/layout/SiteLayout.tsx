@@ -37,14 +37,14 @@ const TEXT = {
   he: {
     name: property.name,
     description:
-      'יחידת אירוח גדולה למשפחות בקיבוץ דפנה, 80 מ״ר מול נוף החרמון. 2 חדרי שינה, 2 חדרי רחצה, כניסה נפרדת ופרטיות מלאה, מטבח מאובזר ומרפסת גדולה. הזמנה ישירה באתר.',
+      'יחידת אירוח גדולה למשפחות בקיבוץ דפנה, 80 מ״ר מול נוף החרמון. 2 חדרי שינה, 2 חדרי רחצה, כניסה נפרדת ופרטיות מלאה, מטבח מאובזר ומרפסת גדולה. הזמנה ותשלום ישירות באתר.',
     ogLocale: 'he_IL',
     photoAlt: 'המרפסת של נוף הרים בדפנה',
   },
   en: {
     name: property.nameEn,
     description:
-      'A spacious, private 80 sqm holiday apartment for families in Kibbutz Dafna, Upper Galilee. 2 bedrooms, 2 full bathrooms, full kitchen and a large balcony facing Mount Hermon. Book direct.',
+      'A spacious, private 80 sqm holiday apartment for families in Kibbutz Dafna, Upper Galilee. 2 bedrooms, 2 full bathrooms, full kitchen and a large balcony facing Mount Hermon. Book and pay online on this site.',
     ogLocale: 'en_US',
     photoAlt: 'The balcony at Mountain View Dafna',
   },

@@ -83,6 +83,18 @@ export const property = {
     { he: 'בלי צילומים מסחריים', en: 'No commercial photography' },
     { he: "נועלים את הבית בצ'ק-אאוט", en: 'Lock up at check-out' },
   ],
+  // How a direct booking works. Written out because the calendar itself needs JavaScript, so a bot that reads
+  // only the HTML cannot see it, and ChatGPT told a guest that the site has no online booking (25.12.2026).
+  onlineBooking: {
+    he: 'מזמינים ומשלמים ישירות באתר, בלי לתאם מראש',
+    en: 'Book and pay online on this website, with no need to contact us first',
+    steps: [
+      { he: 'בוחרים תאריכים ומספר אורחים, ורואים מיד אם פנוי ומה המחיר הסופי', en: 'Choose dates and guests, and see availability and the final price right away' },
+      { he: 'ממלאים שם, טלפון ואימייל', en: 'Fill in your name, phone and email' },
+      { he: 'משלמים בכרטיס אשראי בעמוד מאובטח של קארדקום', en: 'Pay by credit card on a secure Cardcom page' },
+      { he: 'ההזמנה נקלטת אוטומטית. האישור מגיע בוואטסאפ והקבלה באימייל', en: 'The booking is recorded automatically. The confirmation arrives on WhatsApp and the receipt by email' },
+    ],
+  },
   // Applies to direct bookings, the same terms as on Booking.com (owner decision 24.12.2026).
   cancellationPolicy: [
     { he: 'ביטול חינם עד 5 ימים לפני ההגעה, עם החזר מלא', en: 'Free cancellation with a full refund up to 5 days before arrival' },

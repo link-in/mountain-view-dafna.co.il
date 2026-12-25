@@ -101,6 +101,9 @@
     }
 
     .hero-cta {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
         min-height: 44px;
         padding: 0 24px;
         border: none;
@@ -113,6 +116,7 @@
         text-shadow: none;
 
         &:hover {
+            color: #fff;
             background: #09665e;
         }
 

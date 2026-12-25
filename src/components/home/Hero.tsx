@@ -3,7 +3,7 @@
 import { getImageProps } from 'next/image'
 import { OPEN_BOOKING_EVENT } from './FloatingAvailability'
 import LanguageLink from '@/components/layout/LanguageLink'
-import { homePath, type Locale } from '@/lib/i18n'
+import { homePath, pricesPath, type Locale } from '@/lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 
 // לולאה קצרה בלי קול מתוך סרטון הצילום. התמונה היא הפריים הראשון של הלולאה,
@@ -20,7 +20,7 @@ const TEXT = {
   he: {
     title: 'נוף הרים בדפנה',
     subtitle: 'בין פלגי הדן אל מול נופי חרמון',
-    book: 'בדיקת זמינות ומחירים',
+    book: 'בדיקת זמינות והזמנה',
     posterAlt: 'קיבוץ דפנה והרי הגולן והחרמון במבט מהאוויר',
     pause: 'עצירת הסרטון',
     play: 'הפעלת הסרטון',
@@ -28,7 +28,7 @@ const TEXT = {
   en: {
     title: 'Mountain View Dafna',
     subtitle: 'Between the Dan streams and Mount Hermon',
-    book: 'Check availability and prices',
+    book: 'Check availability and book',
     posterAlt: 'Kibbutz Dafna, the Golan Heights and Mount Hermon from the air',
     pause: 'Pause the video',
     play: 'Play the video',
@@ -126,13 +126,17 @@ const Hero = ({ locale }: { locale: Locale }) => {
       <div className="hero-content">
         <h1 className="hero-title">{text.title}</h1>
         <p className="hero-subtitle">{text.subtitle}</p>
-        <button
-          type="button"
+        {/* A real link, so the way to book also exists without JavaScript */}
+        <a
+          href={pricesPath(locale)}
           className="hero-cta"
-          onClick={() => window.dispatchEvent(new Event(OPEN_BOOKING_EVENT))}
+          onClick={(event) => {
+            event.preventDefault()
+            window.dispatchEvent(new Event(OPEN_BOOKING_EVENT))
+          }}
         >
           {text.book}
-        </button>
+        </a>
       </div>
 
       {hasStarted && (
