@@ -13,6 +13,9 @@ const TEXT = {
     weekdays: [['א', 'ראשון'], ['ב', 'שני'], ['ג', 'שלישי'], ['ד', 'רביעי'], ['ה', 'חמישי'], ['ו', 'שישי'], ['ש', 'שבת']],
     checkIn: 'כניסה',
     checkOut: 'יציאה',
+    // Shown inside a day cell, which is narrow
+    cellIn: 'כניסה',
+    cellOut: 'יציאה',
     exitOnly: 'אפשר לצאת ביום הזה',
     past: 'עבר',
     taken: 'תפוס',
@@ -24,6 +27,8 @@ const TEXT = {
     weekdays: [['Sun', 'Sunday'], ['Mon', 'Monday'], ['Tue', 'Tuesday'], ['Wed', 'Wednesday'], ['Thu', 'Thursday'], ['Fri', 'Friday'], ['Sat', 'Saturday']],
     checkIn: 'Check-in',
     checkOut: 'Check-out',
+    cellIn: 'Arrive',
+    cellOut: 'Leave',
     exitOnly: 'you can check out on this day',
     past: 'past',
     taken: 'taken',
@@ -116,7 +121,7 @@ export default function CalendarMonth({
               >
                 <span className={styles.number}>{date.getDate()}</span>
                 <span className={styles.note}>
-                  {isStart ? text.checkIn : isEnd || isExitOnly ? text.checkOut : !isPast && night?.available ? `₪${night.price.toLocaleString()}` : ''}
+                  {isStart ? text.cellIn : isEnd || isExitOnly ? text.cellOut : !isPast && night?.available ? `₪${night.price.toLocaleString()}` : ''}
                 </span>
               </button>
             </div>

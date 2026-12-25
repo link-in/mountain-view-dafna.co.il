@@ -20,6 +20,7 @@ const TEXT = {
     home: `לדף הבית של ${property.name}`,
     title: `מחירים וזמינות: ${property.name}`,
     description: property.description,
+    families: 'למה זה מתאים למשפחות',
     checkIn: 'כניסה',
     checkOut: 'יציאה',
     adults: 'מבוגרים',
@@ -61,6 +62,7 @@ const TEXT = {
     home: `${property.nameEn} home page`,
     title: `Prices and availability: ${property.nameEn}`,
     description: property.descriptionEn,
+    families: 'Why it suits families',
     checkIn: 'Check-in',
     checkOut: 'Check-out',
     adults: 'Adults',
@@ -156,6 +158,12 @@ export default async function PricesPage({ locale, searchParams }: { locale: Loc
       </p>
       <h1>{text.title}</h1>
       <p>{text.description}</p>
+      <h2>{text.families}</h2>
+      <ul>
+        {property.familyHighlights.map((highlight) => (
+          <li key={highlight.en}>{highlight[locale]}</li>
+        ))}
+      </ul>
 
       <form action={pricesPath(locale)} method="get" className={styles.form}>
         <label>

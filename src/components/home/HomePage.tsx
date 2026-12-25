@@ -18,8 +18,8 @@ import { homePath, languageAlternates, type Locale } from '@/lib/i18n'
 import type { Metadata } from 'next'
 
 const TITLE = {
-  he: 'נוף הרים בדפנה | יחידת אירוח בגליל העליון, קיבוץ דפנה',
-  en: 'Mountain View Dafna | Holiday apartment in the Upper Galilee, Israel',
+  he: 'נוף הרים בדפנה | יחידת אירוח גדולה למשפחות בגליל העליון',
+  en: 'Mountain View Dafna | Large family apartment in the Upper Galilee, Israel',
 }
 
 export const homeMetadata = (locale: Locale): Metadata => ({

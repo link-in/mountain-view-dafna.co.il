@@ -22,6 +22,9 @@ ${property.description}
 
 Guest rating: ${property.airbnbRating} out of 5 on [Airbnb](${property.airbnbUrl})
 
+## Why it suits families
+${property.familyHighlights.map((h) => `- ${h.en} (${h.he})`).join('\n')}
+
 ## Sleeping arrangements
 ${property.beds.map((b) => `- ${b.en} (${b.he})`).join('\n')}
 

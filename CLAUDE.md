@@ -28,9 +28,11 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
 - `npm run format`: prettier
 
 ## Layout
-- `src/app/page.tsx`: homepage, built from `src/components/home/*`
+- `src/app/(he)`, `src/app/(en)/en`: the Hebrew pages (`/`, `/prices`) and the English ones (`/en`, `/en/prices`). Each group has its own root layout, so `<html lang dir>` is right. The page files only pass a `locale`; the pages themselves are `src/components/home/HomePage.tsx`, `src/components/prices/PricesPage.tsx` and `src/components/layout/SiteLayout.tsx`
+- Texts sit in each component in a `TEXT = { he, en }` object, and `src/lib/i18n.ts` holds the shared helpers. **Change a text in both languages.** LTR style overrides: `src/assets/scss/_english.scss`
+- `src/app/(he)/payment/*`: one URL for both languages. The guest's language is kept in `sessionStorage` (`useBookingLocale`), so the payment routes don't know about it. The Cardcom page, the WhatsApp messages and the invoice are still in Hebrew only
 - `src/app/api/public/*`: public API (`availability`, `calculate-price`, `payment/init`, `payment/verify`)
-- `src/app/prices`, `src/app/llms.txt`: read-only prices and availability for guests, crawlers and AI assistants, rendered on the server. They use `src/lib/pricing/publicRates.ts` (Beds24 calendar cached for 10 min, so bots can't use up the Beds24 quota). Never charge from it: charging uses the live `quoteStay()`
+- `/prices`, `/en/prices`, `src/app/llms.txt`: read-only prices and availability for guests, crawlers and AI assistants, rendered on the server. They use `src/lib/pricing/publicRates.ts` (Beds24 calendar cached for 10 min, so bots can't use up the Beds24 quota). Never charge from it: charging uses the live `quoteStay()`
 - `src/lib/property.ts`: the facts about the unit (rooms, amenities, phone). Structured data, `/prices`, `llms.txt` and `hotel-feed` all read from it
 - `src/app/api/cardcom/webhook/route.ts`: **the real payment webhook** (see flow below)
 - `src/app/api/webhook/route.ts`: Beds24 webhook (bookings from other channels) → WhatsApp to the guest and the owner. The payload may or may not have a `booking` wrapper

@@ -7,23 +7,23 @@ const ICONS: MdiName[] = ['guests', 'bed', 'shower', 'mountains', 'kitchen', 'do
 
 const TEXT = {
   he: {
-    title: 'יחידת אירוח פרטית בקיבוץ דפנה',
-    lead: 'סלון עם ספה נפתחת, מטבח מאובזר ומרפסת גדולה מול ההרים. מתאימה למשפחות ולזוגות, קרוב לתל דן, לנחל שניר ולקייקים של כפר בלום.',
+    title: 'יחידת אירוח גדולה למשפחות בקיבוץ דפנה',
+    lead: `${property.sizeSqm} מ״ר עם 2 חדרי שינה ו-2 חדרי רחצה, סלון עם ספה נפתחת, מטבח מאובזר ומרפסת גדולה מול ההרים. נוחות ופרטיות מלאה למשפחות, וגם לזוגות. קרוב לתל דן, לנחל שניר ולקייקים של כפר בלום.`,
     // In the order of ICONS
     facts: [
-      [`עד ${property.maxGuests} אורחים`, 'משפחות וזוגות'],
+      [`${property.sizeSqm} מ״ר`, `מרווחים, לעד ${property.maxGuests} אורחים`],
       [`${property.bedrooms} חדרי שינה`, 'וספה נפתחת בסלון'],
-      [`${property.bathrooms} חדרי רחצה`, 'עם מקלחת'],
+      [`${property.bathrooms} חדרי רחצה`, 'מקלחת ושירותים בכל אחד'],
       ['מרפסת גדולה', 'עם נוף לחרמון'],
       ['מטבח מאובזר', 'ומכונת אספרסו'],
       ['כניסה נפרדת', 'ופרטיות מלאה'],
     ],
   },
   en: {
-    title: 'A private holiday apartment in Kibbutz Dafna',
-    lead: 'A spacious 80 square meters, with a living room, a full kitchen and a large balcony facing the mountains. Two full bathrooms, comfort and complete privacy make it ideal for families, close to Tel Dan, the Snir stream and the Kfar Blum kayaks.',
+    title: 'A large family apartment in Kibbutz Dafna',
+    lead: `${property.sizeSqm} square meters (about 860 square feet) with 2 bedrooms and 2 full bathrooms, a living room with a sofa bed, a full kitchen and a large balcony facing the mountains. Comfort and complete privacy for families, and for couples too. Close to Tel Dan, the Snir stream and the Kfar Blum kayaks.`,
     facts: [
-      [`Up to ${property.maxGuests} guests`, 'families and couples'],
+      [`${property.sizeSqm} square meters`, `spacious, for up to ${property.maxGuests} guests`],
       [`${property.bedrooms} bedrooms`, 'and a sofa bed in the living room'],
       [`${property.bathrooms} bathrooms`, 'each with a shower and toilet'],
       ['Large balcony', 'facing Mount Hermon'],
