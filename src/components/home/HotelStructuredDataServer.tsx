@@ -1,5 +1,6 @@
 import { property, SITE_URL } from '@/lib/property'
 import { homePath, pricesPath, type Locale } from '@/lib/i18n'
+import { directDiscountText } from '@/lib/pricing/directDiscount'
 import { getPublicRates, priceRange } from '@/lib/pricing/publicRates'
 
 // Google reads amenities only by these fixed English names (developers.google.com, "VacationRental").
@@ -94,6 +95,7 @@ export default async function HotelStructuredDataServer({ locale }: { locale: Lo
           priceRange: `₪${range.min}-₪${range.max} ${text.perNight}`,
           makesOffer: {
             '@type': 'Offer',
+            ...(directDiscountText ? { description: directDiscountText.explained[locale] } : {}),
             url: `${SITE_URL}${pricesPath(locale)}`,
             priceSpecification: {
               '@type': 'UnitPriceSpecification',

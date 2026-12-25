@@ -327,9 +327,40 @@
 }
 
 .total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   font-size: 1.3rem;
   font-weight: 700;
   line-height: 1.2;
+}
+
+.fullPrice {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.discount {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.discountBanner {
+  display: grid;
+  gap: 2px;
+  margin: 12px 20px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e8f5f3;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.discountBanner strong {
+  color: #115e59;
+  font-size: 1rem;
 }
 
 .totalNote {
@@ -379,6 +410,10 @@
 
   .stepper button {
     width: 36px;
+  }
+
+  .discountBanner {
+    margin-inline: 14px;
   }
 
   .status,

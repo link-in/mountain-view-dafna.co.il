@@ -49,8 +49,8 @@ A multi-phase refresh is in progress. **At the start of a session, read `docs/HA
    The Beds24 step is `src/lib/beds24/createPaidBooking.ts`: up to 3 attempts, and after an unclear reply (timeout, 5xx) it looks the booking up before sending again, because Beds24 has no idempotency key. If it still fails, the row becomes `paid_beds24_error` and the owner gets a WhatsApp alert. Never send this POST through a path that repeats it on 502
 4. Every stage is logged with `logPaymentEvent()` to `payment_audit_logs`. Keep this convention when adding steps.
 
-## Pricing (owner decision 17.12.2026, details in `docs/PRICING.md`)
-- The site price **equals Airbnb and Booking.com**: the Beds24 nightly `price1`, with **no markup** (the old 16% markup was removed). Never trust a price sent by the browser
+## Pricing (owner decisions 17.12.2026 and 25.12.2026, details in `docs/PRICING.md`)
+- Nightly prices **equal Airbnb and Booking.com**: the Beds24 nightly `price1`, with **no markup**. A direct booking gets **15% off the total of the stay** (`src/lib/pricing/directDiscount.ts`, applied in `computeQuote()`); nightly prices are always shown before the discount. Never trust a price sent by the browser
 - `src/lib/pricing/directQuote.ts` is the single source: `quoteStay()` reads the Beds24 calendar (price, availability, `minStay`) and the room's price rule (cached for 10 min)
 - Extra guests are charged per night beyond `priceFor.upToPersonValue`: `extraPerson` for each adult and `extraChild` for each child. Adults fill the included slots first
 - Minimum stay is the strictest `minStay` of any night in the stay. Always request `includeMinStay=1` from Beds24, or it omits the field

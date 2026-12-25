@@ -1,12 +1,13 @@
 /**
  * The direct-booking price, computed on the server from Beds24 only.
  *
- * The site charges exactly what Airbnb and Booking.com show (owner decision,
- * 17.12.2026): the Beds24 nightly price (price1), plus the extra-guest charges
- * of the room's Beds24 price rule. No markup. Every route that shows or charges
- * a price uses this module, so the calendar, the total and the card charge agree.
+ * The full price is what Airbnb and Booking.com show: the Beds24 nightly price
+ * (price1), plus the extra-guest charges of the room's Beds24 price rule. The direct
+ * booking discount (directDiscount.ts) comes off that total. Every route that quotes
+ * or charges a stay uses this module, so the total and the card charge agree.
  */
 import { fetchWithTokenRefresh } from '@/lib/beds24/tokenManager'
+import { applyDirectDiscount } from './directDiscount'
 
 const getBaseUrl = () => process.env.BEDS24_API_BASE_URL ?? 'https://api.beds24.com/v2'
 export const getPropertyId = () => process.env.BEDS24_PROPERTY_ID || '306559'
@@ -173,6 +174,10 @@ export interface Quote {
   adultSurcharge: number
   childSurcharge: number
   totalSurcharge: number
+  /** Nights and extra guests, before the direct booking discount. */
+  fullPrice: number
+  discount: number
+  /** What the guest pays. */
   total: number
   minStay: number
 }
@@ -248,13 +253,14 @@ export function computeQuote(days: CalendarDay[] | null, rule: GuestRule | null,
   const adultSurcharge = extraAdults * rule.extraAdult * nights.length
   const childSurcharge = extraChildren * rule.extraChild * nights.length
   const totalSurcharge = adultSurcharge + childSurcharge
-  const total = Math.round((basePrice + totalSurcharge) * 100) / 100
+  const fullPrice = Math.round((basePrice + totalSurcharge) * 100) / 100
+  const { discount, total } = applyDirectDiscount(fullPrice)
 
   return {
     ok: true,
     quote: {
       checkIn, checkOut, nights: nights.length, nightly, basePrice, numAdult, numChild,
-      extraAdults, extraChildren, adultSurcharge, childSurcharge, totalSurcharge, total, minStay,
+      extraAdults, extraChildren, adultSurcharge, childSurcharge, totalSurcharge, fullPrice, discount, total, minStay,
     },
   }
 }

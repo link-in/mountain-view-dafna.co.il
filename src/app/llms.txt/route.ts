@@ -1,4 +1,5 @@
 import { property, SITE_URL } from '@/lib/property'
+import { directDiscountText } from '@/lib/pricing/directDiscount'
 import { getPublicRates, priceRange } from '@/lib/pricing/publicRates'
 
 export const revalidate = 3600
@@ -21,7 +22,9 @@ export async function GET() {
 ${property.description}
 
 **${property.onlineBooking.en}.** ${property.onlineBooking.he}.
-
+${directDiscountText ? `
+**Direct booking discount:** ${directDiscountText.explained.en} (${directDiscountText.explained.he})
+` : ''}
 Guest rating: ${property.airbnbRating} out of 5 on [Airbnb](${property.airbnbUrl})
 
 ## Why it suits families
@@ -43,7 +46,8 @@ ${property.houseRules.map((r) => `- ${r.en} (${r.he})`).join('\n')}
 ${property.cancellationPolicy.map((t) => `- ${t.en} (${t.he})`).join('\n')}
 
 ## Prices (Israeli shekels, ILS)
-${prices}- [Prices and availability for the next six months](${SITE_URL}/en/prices), also [in Hebrew](${SITE_URL}/prices)
+${prices}${directDiscountText ? `- ${directDiscountText.explained.en} The exact totals below already include it
+` : ''}- [Prices and availability for the next six months](${SITE_URL}/en/prices), also [in Hebrew](${SITE_URL}/prices)
 
 To get the exact total and availability for specific dates, open one of these links with your own dates:
 - Web page in English: ${SITE_URL}/en/prices?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2&children=0

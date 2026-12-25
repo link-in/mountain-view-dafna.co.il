@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { DIRECT_DISCOUNT_PERCENT } from '@/lib/pricing/directDiscount'
 import { quoteStay } from '@/lib/pricing/directQuote'
 import type { QuoteResult } from '@/lib/pricing/directQuote'
 import { closestStays, getPublicRates, quoteFromRates, stayUrl } from '@/lib/pricing/publicRates'
@@ -7,8 +8,8 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 /**
- * Public API endpoint: the exact price for dates and guests, the same as on
- * Airbnb and Booking.com (Beds24 price + the room's extra-guest charges).
+ * Public API endpoint: the exact price for dates and guests (Beds24 price + the
+ * room's extra-guest charges, minus the direct booking discount).
  * Answers 422 when the stay is shorter than the minimum stay, 409 when a
  * date is closed, 400 on bad input and 502 when Beds24 cannot be read.
  */
@@ -92,6 +93,9 @@ function respond(result: QuoteResult, extra: Record<string, unknown> = {}) {
     ...extra,
     price: q.total,
     currency: 'ILS',
+    priceBeforeDiscount: q.fullPrice,
+    directBookingDiscount: q.discount,
+    directBookingDiscountPercent: DIRECT_DISCOUNT_PERCENT,
     checkIn: q.checkIn,
     checkOut: q.checkOut,
     breakdown: {
@@ -104,6 +108,8 @@ function respond(result: QuoteResult, extra: Record<string, unknown> = {}) {
       adultSurcharge: q.adultSurcharge,
       childSurcharge: q.childSurcharge,
       totalSurcharge: q.totalSurcharge,
+      fullPrice: q.fullPrice,
+      discount: q.discount,
       minStay: q.minStay,
     },
   })

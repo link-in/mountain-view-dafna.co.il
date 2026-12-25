@@ -100,6 +100,19 @@
         }
     }
 
+    .hero-discount {
+        width: fit-content;
+        margin: 0 auto 12px;
+        padding: 6px 16px;
+        border-radius: 8px;
+        background: #fff;
+        color: #115e59;
+        font-size: clamp(16px, 1.2vw, 19px);
+        font-weight: 700;
+        line-height: 1.4;
+        text-shadow: none;
+    }
+
     .hero-cta {
         display: inline-flex;
         align-items: center;
@@ -154,5 +167,21 @@
         min-height: 440px;
         height: calc(100vh - 60px);
         height: calc(100svh - 60px);
+    }
+}
+
+.direct-discount {
+    display: grid;
+    gap: 4px;
+    max-width: 640px;
+    margin: 0 0 20px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: #e8f5f3;
+    line-height: 1.6;
+
+    strong {
+        color: #115e59;
+        font-size: 1.2rem;
     }
 }

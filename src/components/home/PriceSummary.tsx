@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Container } from 'react-bootstrap'
 import { pricesPath, type Locale } from '@/lib/i18n'
 import { property } from '@/lib/property'
+import { directDiscountText } from '@/lib/pricing/directDiscount'
 import { getPublicRates, priceRange } from '@/lib/pricing/publicRates'
 
 /** What a night costs and how to book online, as server-rendered text that guests and bots both read. */
@@ -23,6 +24,12 @@ export default async function PriceSummary({ locale }: { locale: Locale }) {
             {locale === 'he'
               ? `ל-${rates.rule.includedGuests} אורחים, לפי התאריך`
               : `for ${rates.rule.includedGuests} guests, depending on the date. Prices are in Israeli shekels (ILS).`}
+          </p>
+        )}
+        {directDiscountText && (
+          <p className="direct-discount">
+            <strong>{directDiscountText.short[locale]}</strong>
+            <span>{directDiscountText.explained[locale]}</span>
           </p>
         )}
         <p className="section-lead mb-2">
